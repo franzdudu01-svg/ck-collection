@@ -1,0 +1,9 @@
+{
+  "name": "ck-collection-store",
+  "version": "2.0.0",
+  "description": "CK Collection — Loja Online com SuperFrete e Mercado Pago Checkout Transparente (Netlify)",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

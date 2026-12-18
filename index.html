@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CK Collection — Moda Fitness, Infantil, Vestuário &amp; Perfumaria</title>
+  <meta name="description" content="CK Collection: Moda Fitness em poliamida, conjuntos infantis Trick Nick e Rovi Kids, vestuário feminino e masculino. Frete real via SuperFrete e Checkout Transparente Mercado Pago com 5% OFF no Pix e cupom CK10.">
+  <meta name="theme-color" content="#171513">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://sdk.mercadopago.com/js/v2" defer></script>
+  <style>
+    :root {
+      --cream: #FAF7F2;
+      --cream-soft: #FFFDF9;
+      --cream-deep: #F1EADE;
+      --sand: #E6DCCA;
+      --graphite: #171513;
+      --graphite-2: #24201C;
+      --graphite-3: #363029;
+      --text: #1F1C18;
+      --text-muted: #6C6358;
+      --gold: #C49A4B;
+      --gold-dark: #9D762D;
+      --gold-light: #E2C581;
+      --gold-bg: #FBF4E4;
+      --green: #16804A;
+      --green-bg: #E8F6EE;
+      --whatsapp: #1FA855;
+      --danger: #B9382C;
+      --danger-bg: #FDECEC;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --radius-pill: 999px;
+      --shadow-xs: 0 2px 10px rgba(23, 21, 19, 0.05);
+      --shadow-sm: 0 8px 24px rgba(23, 21, 19, 0.07);
+      --shadow-md: 0 18px 46px rgba(23, 21, 19, 0.14);
+      --shadow-gold: 0 10px 26px rgba(196, 154, 75, 0.28);
+      --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== LOADING SPLASH ===== */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #2B241B 0%, #141210 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      box-shadow: 0 0 40px rgba(196, 154, 75, 0.35);
+      animation: pulseRing 1.4s ease-in-out infinite;
+    }
+    .splash-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--cream-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+      color: var(--gold-dark);
+    }
+    .splash-brand { font-family: var(--font-serif); color: var(--cream-soft); font-size: 1.55rem; font-weight: 600; letter-spacing: 0.08em; }
+    .splash-sub { color: var(--gold-light); font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; font-weight: 600; }
+    @keyframes pulseRing { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--graphite);
+      color: #F4ECE0;
+      font-size: 0.74rem;
+      font-weight: 500;
+      text-align: center;
+      padding: 9px 14px;
+      letter-spacing: 0.015em;
+      line-height: 1.35;
+    }
+    .topbar strong { color: var(--gold-light); font-weight: 700; }
+    .topbar .sep { margin: 0 7px; color: rgba(226, 197, 129, 0.55); }
+
+    /* ===== HEADER ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(196, 154, 75, 0.2);
+      box-shadow: 0 4px 20px rgba(23, 21, 19, 0.04);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(196, 154, 75, 0.25);
+    }
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--cream-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .brand-logo-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-monogram { font-family: var(--font-serif); font-size: 1.32rem; font-weight: 700; color: var(--gold-dark); letter-spacing: -0.05em; line-height: 1; }
+    .brand-text h1 { margin: 0; font-family: var(--font-serif); font-size: 1.32rem; font-weight: 700; color: var(--graphite); line-height: 1; }
+    .brand-text span { display: block; margin-top: 3px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.22em; color: var(--gold-dark); text-transform: uppercase; }
+
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--sand);
+      background: var(--cream-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--graphite);
+      transition: var(--transition);
+      box-shadow: var(--shadow-xs);
+    }
+    .pill-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .pill-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .pill-btn .badge-count {
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--gold);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pill-btn.cart-btn { background: var(--graphite); border-color: var(--graphite); color: var(--cream-soft); }
+    .pill-btn.cart-btn:hover { background: var(--graphite-2); }
+    .pill-btn .label-desktop { display: none; }
+
+    .search-wrap { position: relative; width: 100%; }
+    .search-wrap input {
+      width: 100%;
+      padding: 11px 44px 11px 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--sand);
+      background: var(--cream-soft);
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-wrap input::placeholder { color: #8B8175; }
+    .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(196, 154, 75, 0.14); background: #fff; }
+    .search-wrap .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
+    .search-clear {
+      position: absolute; right: 40px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; border-radius: 50%; background: var(--cream-deep); color: var(--text-muted);
+      font-size: 0.85rem; display: none; align-items: center; justify-content: center;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    /* ===== MAIN ===== */
+    .container { max-width: 1280px; margin: 0 auto; padding: 18px 16px 64px; }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding: 34px 24px 30px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(196, 154, 75, 0.34) 0%, rgba(196, 154, 75, 0) 52%),
+        radial-gradient(circle at 12% 90%, rgba(157, 118, 45, 0.25) 0%, rgba(23, 21, 19, 0) 48%),
+        linear-gradient(145deg, #1E1A16 0%, #2C2319 48%, #151311 100%);
+      color: var(--cream-soft);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+    .hero::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); border: 1px solid rgba(226, 197, 129, 0.2); pointer-events: none; }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: var(--radius-pill);
+      border: 1px solid rgba(226, 197, 129, 0.38); background: rgba(196, 154, 75, 0.14);
+      color: var(--gold-light); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero h2 { margin: 0 0 14px; font-family: var(--font-serif); font-size: clamp(2.15rem, 6vw, 3.6rem); line-height: 1.04; font-weight: 700; }
+    .hero h2 em { color: var(--gold-light); font-style: italic; font-weight: 600; }
+    .hero p { margin: 0 0 22px; color: rgba(250, 247, 242, 0.84); font-size: 0.94rem; max-width: 560px; line-height: 1.6; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 24px; }
+    .btn-gold {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #D9B66B 0%, #B98C3E 100%);
+      color: #191510; font-size: 0.88rem; font-weight: 700; box-shadow: var(--shadow-gold); transition: var(--transition);
+    }
+    .btn-gold:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-glass {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: var(--radius-pill);
+      border: 1px solid rgba(250, 247, 242, 0.25); background: rgba(255, 255, 255, 0.08);
+      color: var(--cream-soft); font-size: 0.88rem; font-weight: 600; transition: var(--transition);
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(226, 197, 129, 0.55); }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 18px; border-top: 1px solid rgba(226, 197, 129, 0.18); }
+    .hero-stat strong { display: block; font-family: var(--font-serif); font-size: 1.45rem; color: var(--gold-light); line-height: 1.1; }
+    .hero-stat span { font-size: 0.72rem; color: rgba(250, 247, 242, 0.72); }
+    .hero-showcase { display: none; }
+
+    /* ===== COUPON STRIP ===== */
+    .coupon-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: linear-gradient(90deg, #FBF4E4 0%, #F4E9D2 100%);
+      border: 1px solid rgba(196, 154, 75, 0.38); border-radius: var(--radius-md);
+      padding: 12px 16px; margin-bottom: 22px; font-size: 0.83rem; color: var(--graphite);
+    }
+    .coupon-banner-text strong { color: var(--gold-dark); }
+    .copy-coupon-btn {
+      padding: 7px 14px; border-radius: var(--radius-pill); background: var(--graphite); color: var(--gold-light);
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; transition: var(--transition);
+    }
+    .copy-coupon-btn:hover { background: var(--graphite-3); }
+
+    /* ===== CATEGORIES & FILTERS ===== */
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head h3 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.65rem, 3.5vw, 2.2rem); font-weight: 700; color: var(--graphite); line-height: 1.1; }
+    .section-head p { margin: 4px 0 0; font-size: 0.84rem; color: var(--text-muted); }
+    .cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-bottom: 8px; }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px;
+      border-radius: var(--radius-pill); background: var(--cream-soft); border: 1.5px solid var(--sand);
+      color: var(--text); font-size: 0.82rem; font-weight: 600; transition: var(--transition);
+    }
+    .cat-pill:hover { border-color: var(--gold); }
+    .cat-pill.active { background: var(--graphite); border-color: var(--graphite); color: var(--cream-soft); box-shadow: var(--shadow-xs); }
+    .cat-pill .count { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-pill); background: var(--cream-deep); color: var(--text-muted); }
+    .cat-pill.active .count { background: rgba(226, 197, 129, 0.24); color: var(--gold-light); }
+
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--cream-soft); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 20px;
+    }
+    .filter-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+    .filter-select {
+      padding: 8px 12px; border-radius: var(--radius-pill); border: 1px solid var(--sand);
+      background: var(--cream); color: var(--text); font-size: 0.8rem; font-weight: 600; outline: none; cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--gold); }
+    .filter-meta { display: flex; align-items: center; gap: 10px; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; }
+    .btn-reset-filters { color: var(--gold-dark); font-size: 0.78rem; font-weight: 700; text-decoration: underline; display: none; }
+    .btn-reset-filters.show { display: inline-block; }
+
+    /* ===== PRODUCT GRID ===== */
+    .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .product-card {
+      background: var(--cream-soft); border: 1px solid rgba(230, 220, 202, 0.9); border-radius: var(--radius-md);
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-xs);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: rgba(196, 154, 75, 0.5); }
+    .card-media { position: relative; aspect-ratio: 4 / 5; background: linear-gradient(145deg, #F3ECE0, #E9DFD0); overflow: hidden; cursor: pointer; }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .product-card:hover .card-media img { transform: scale(1.04); }
+    .img-fallback { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold-dark); font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; padding: 16px; text-align: center; }
+    .img-fallback span { font-family: var(--font-sans); font-size: 0.7rem; color: var(--text-muted); font-weight: 600; margin-top: 6px; }
+    .card-badges { position: absolute; top: 9px; left: 9px; display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 54px); }
+    .badge-chip { display: inline-block; width: fit-content; padding: 3px 8px; border-radius: var(--radius-pill); background: rgba(23, 21, 19, 0.78); backdrop-filter: blur(6px); color: var(--cream-soft); font-size: 0.63rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .badge-chip.gold { background: rgba(196, 154, 75, 0.94); color: #1A1611; }
+    .badge-chip.alert { background: rgba(185, 56, 44, 0.92); color: #fff; }
+    .fav-btn {
+      position: absolute; top: 9px; right: 9px; width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); transition: var(--transition);
+    }
+    .fav-btn:hover { transform: scale(1.08); }
+    .fav-btn svg { width: 17px; height: 17px; color: var(--graphite); transition: var(--transition); }
+    .fav-btn.active svg { color: #C93A4F; fill: #C93A4F; }
+    .photo-count-badge { position: absolute; bottom: 9px; right: 9px; padding: 3px 8px; border-radius: var(--radius-pill); background: rgba(23, 21, 19, 0.72); color: #fff; font-size: 0.65rem; font-weight: 700; }
+
+    .card-body { padding: 12px 12px 13px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
+    .card-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-dark); }
+    .card-title { margin: 0; font-size: 0.87rem; font-weight: 700; line-height: 1.3; color: var(--graphite); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; cursor: pointer; }
+    .card-sizes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .size-mini { font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--cream-deep); color: var(--graphite-2); }
+    .color-hint { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+    .card-pricing { margin-top: auto; padding-top: 6px; }
+    .card-price { font-size: 1.12rem; font-weight: 800; color: var(--graphite); letter-spacing: -0.02em; }
+    .card-pix { font-size: 0.7rem; font-weight: 600; color: var(--green); line-height: 1.25; }
+    .card-installment { font-size: 0.67rem; color: var(--text-muted); }
+    .card-actions { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 9px; }
+    .btn-buy {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-pill); background: var(--graphite); color: var(--cream-soft);
+      font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: var(--transition);
+    }
+    .btn-buy:hover { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #171513; }
+
+    /* ===== LOAD MORE & EMPTY ===== */
+    .load-more-wrap { margin-top: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .load-more-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .btn-outline {
+      padding: 11px 24px; border-radius: var(--radius-pill); border: 1.5px solid var(--graphite); color: var(--graphite);
+      background: var(--cream-soft); font-size: 0.84rem; font-weight: 700; transition: var(--transition);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--graphite); color: var(--cream-soft); }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: var(--cream-soft); border: 1.5px dashed var(--sand); border-radius: var(--radius-lg); }
+    .empty-state h4 { margin: 8px 0 6px; font-family: var(--font-serif); font-size: 1.5rem; color: var(--graphite); }
+    .empty-state p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.88rem; }
+
+    /* ===== TRUST ===== */
+    .trust-grid { margin-top: 46px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .trust-card { background: var(--cream-soft); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 18px 15px; display: flex; flex-direction: column; gap: 8px; }
+    .trust-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--gold-bg); color: var(--gold-dark); display: flex; align-items: center; justify-content: center; }
+    .trust-icon svg { width: 21px; height: 21px; }
+    .trust-card h4 { margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--graphite); }
+    .trust-card p { margin: 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; }
+
+    /* ===== FOOTER ===== */
+    .footer { background: var(--graphite); color: rgba(250, 247, 242, 0.84); padding: 36px 16px 96px; border-top: 3px solid var(--gold); }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .footer h4 { margin: 0 0 10px; font-family: var(--font-serif); font-size: 1.35rem; color: var(--gold-light); }
+    .footer p, .footer li { font-size: 0.82rem; color: rgba(250, 247, 242, 0.74); }
+    .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+    .footer a:hover, .footer button:hover { color: var(--gold-light); }
+    .pay-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pay-badge { padding: 4px 10px; border-radius: 7px; border: 1px solid rgba(226, 197, 129, 0.28); background: rgba(255, 255, 255, 0.05); font-size: 0.7rem; font-weight: 700; color: var(--cream-soft); }
+    .footer-bottom { max-width: 1280px; margin: 26px auto 0; padding-top: 16px; border-top: 1px solid rgba(250, 247, 242, 0.12); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.74rem; color: rgba(250, 247, 242, 0.58); }
+    .footer-bottom strong { color: var(--gold-light); }
+
+    /* ===== FLOATING WHATSAPP (DÚVIDAS APENAS) ===== */
+    .wa-float {
+      position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 80;
+      display: inline-flex; align-items: center; gap: 9px; padding: 12px 17px; border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #25D366, #169847); color: #fff; font-size: 0.82rem; font-weight: 700;
+      box-shadow: 0 10px 26px rgba(22, 152, 71, 0.42); transition: var(--transition);
+    }
+    .wa-float:hover { transform: translateY(-2px) scale(1.03); }
+    .wa-float svg { width: 21px; height: 21px; flex-shrink: 0; }
+    .wa-float .wa-label { display: none; }
+
+    /* ===== MODALS & DRAWERS ===== */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 200; background: rgba(15, 13, 11, 0.65); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: var(--cream-soft); width: 100%; max-width: 880px; max-height: 94vh; border-radius: var(--radius-lg);
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
+      position: relative; animation: modalUp 0.25s ease;
+    }
+    .modal-sm { max-width: 540px; }
+    .modal-checkout { max-width: 760px; }
+    @keyframes modalUp { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; z-index: 10; width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255, 253, 249, 0.94); border: 1px solid var(--sand); color: var(--graphite);
+      font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-xs);
+    }
+    .modal-body-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+    .modal-header { padding: 18px 54px 14px 20px; border-bottom: 1px solid var(--sand); background: var(--cream-soft); }
+    .modal-header h3 { margin: 0; font-family: var(--font-serif); font-size: 1.55rem; color: var(--graphite); }
+
+    /* Product Detail */
+    .pd-grid { display: grid; grid-template-columns: 1fr; }
+    .pd-gallery { background: var(--cream-deep); position: relative; padding: 14px; }
+    .pd-img-box { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-md); overflow: hidden; background: #EDE5D7; cursor: zoom-in; }
+    .pd-img-box.zoomed { cursor: zoom-out; }
+    .pd-img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.28s ease; transform-origin: center center; }
+    .pd-img-box.zoomed img { transform: scale(2.05); }
+    .zoom-hint { position: absolute; bottom: 10px; left: 10px; padding: 5px 10px; border-radius: var(--radius-pill); background: rgba(23, 21, 19, 0.72); color: #fff; font-size: 0.68rem; font-weight: 600; pointer-events: none; }
+    .pd-thumbs { display: flex; gap: 8px; margin-top: 10px; }
+    .pd-thumb { width: 68px; height: 82px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; position: relative; opacity: 0.72; transition: var(--transition); }
+    .pd-thumb.active { border-color: var(--gold); opacity: 1; }
+    .pd-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .pd-thumb span { position: absolute; inset: auto 0 0 0; background: rgba(23, 21, 19, 0.75); color: #fff; font-size: 0.62rem; font-weight: 700; text-align: center; padding: 2px; }
+    .pd-info { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .pd-sku-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-dark); }
+    .pd-sku-row .dot { color: var(--sand); }
+    .pd-title { margin: 0; font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.12; color: var(--graphite); }
+    .pd-price-box { padding: 13px 15px; border-radius: var(--radius-md); background: var(--gold-bg); border: 1px solid rgba(196, 154, 75, 0.32); }
+    .pd-price { font-size: 1.65rem; font-weight: 800; color: var(--graphite); line-height: 1.1; }
+    .pd-pix-line { font-size: 0.84rem; font-weight: 700; color: var(--green); margin-top: 4px; }
+    .pd-inst-line { font-size: 0.77rem; color: var(--text-muted); margin-top: 2px; }
+    .pd-desc { margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.55; }
+    .selector-label { font-size: 0.76rem; font-weight: 700; color: var(--graphite); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 7px; display: block; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-chip { min-width: 48px; padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--sand); background: #fff; font-size: 0.82rem; font-weight: 700; color: var(--graphite); transition: var(--transition); }
+    .opt-chip:hover { border-color: var(--gold); }
+    .opt-chip.selected { background: var(--graphite); border-color: var(--graphite); color: var(--gold-light); }
+    .stock-note { font-size: 0.75rem; color: var(--danger); font-weight: 700; margin-top: 6px; }
+    .pd-buttons { display: grid; gap: 9px; margin-top: 4px; }
+    .btn-wa-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: var(--radius-pill);
+      border: 1.5px solid rgba(31, 168, 85, 0.35); background: #EEF9F2; color: #137A3C;
+      font-size: 0.8rem; font-weight: 700; transition: var(--transition);
+    }
+    .btn-wa-soft:hover { background: #E1F5E8; border-color: var(--whatsapp); }
+
+    /* Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 210; background: rgba(15, 13, 11, 0.58); backdrop-filter: blur(3px); display: none; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { width: 100%; max-width: 440px; height: 100%; background: var(--cream-soft); display: flex; flex-direction: column; box-shadow: -14px 0 40px rgba(0, 0, 0, 0.25); animation: slideLeft 0.26s ease; }
+    @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .drawer-header { padding: 16px 18px; border-bottom: 1px solid var(--sand); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--cream-soft); }
+    .drawer-header h3 { margin: 0; font-family: var(--font-serif); font-size: 1.5rem; color: var(--graphite); }
+    .drawer-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--sand); background: #fff; font-size: 1.1rem; font-weight: 700; }
+    .free-ship-bar { padding: 10px 18px; background: var(--gold-bg); border-bottom: 1px solid rgba(196, 154, 75, 0.25); font-size: 0.77rem; color: var(--graphite); }
+    .progress-track { height: 6px; border-radius: var(--radius-pill); background: rgba(196, 154, 75, 0.22); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); border-radius: var(--radius-pill); transition: width 0.35s ease; }
+    .drawer-content { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .cart-item { display: grid; grid-template-columns: 68px 1fr auto; gap: 11px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--sand); background: #fff; align-items: center; }
+    .cart-item img { width: 68px; height: 82px; border-radius: 8px; object-fit: cover; background: var(--cream-deep); }
+    .cart-item-title { font-size: 0.82rem; font-weight: 700; color: var(--graphite); line-height: 1.25; margin-bottom: 3px; }
+    .cart-item-meta { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 6px; }
+    .qty-control { display: inline-flex; align-items: center; border: 1px solid var(--sand); border-radius: var(--radius-pill); overflow: hidden; background: var(--cream); }
+    .qty-control button { width: 26px; height: 26px; font-weight: 700; font-size: 0.9rem; }
+    .qty-control span { padding: 0 8px; font-size: 0.78rem; font-weight: 700; }
+    .cart-item-side { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .cart-item-price { font-size: 0.86rem; font-weight: 800; color: var(--graphite); }
+    .cart-remove { font-size: 0.7rem; color: var(--danger); font-weight: 600; }
+
+    .drawer-box { padding: 12px; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--sand); display: grid; gap: 9px; }
+    .inline-form { display: flex; gap: 7px; }
+    .inline-form input, .drawer-box select {
+      flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--sand); background: var(--cream); font-size: 0.82rem; outline: none;
+    }
+    .inline-form input:focus, .drawer-box select:focus { border-color: var(--gold); background: #fff; }
+    .btn-dark-sm { padding: 9px 14px; border-radius: 10px; background: var(--graphite); color: var(--gold-light); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .ship-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; border: 1.5px solid var(--sand); background: var(--cream); font-size: 0.78rem; cursor: pointer; transition: var(--transition);
+    }
+    .ship-option.active { border-color: var(--gold); background: var(--gold-bg); }
+    .ship-option strong { color: var(--graphite); }
+    .ship-option small { display: block; color: var(--text-muted); font-size: 0.7rem; }
+    .price-strike { text-decoration: line-through; color: var(--text-muted); font-size: 0.7rem; margin-right: 5px; font-weight: 500; }
+    .free-tag { color: var(--green); font-weight: 800; }
+    .sf-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 700; color: var(--green); background: var(--green-bg); padding: 2px 8px; border-radius: var(--radius-pill); }
+    .warn-box { padding: 9px 11px; border-radius: 10px; background: #FFF6E0; border: 1px solid rgba(196, 154, 75, 0.45); font-size: 0.73rem; color: #6E5116; line-height: 1.4; }
+    .err-box { padding: 10px 12px; border-radius: 10px; background: var(--danger-bg); border: 1px solid rgba(185, 56, 44, 0.35); font-size: 0.78rem; color: var(--danger); font-weight: 600; line-height: 1.4; }
+
+    .drawer-footer { border-top: 1px solid var(--sand); background: #fff; padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 9px; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 0.81rem; color: var(--text-muted); }
+    .sum-row.discount { color: var(--green); font-weight: 700; }
+    .sum-row.total { padding-top: 7px; border-top: 1px dashed var(--sand); font-size: 1.05rem; font-weight: 800; color: var(--graphite); }
+    .checkout-note { font-size: 0.69rem; color: var(--text-muted); text-align: center; line-height: 1.35; }
+
+    /* ===== CHECKOUT TRANSPARENTE MODAL ===== */
+    .ck-stepper {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 12px 20px; background: var(--cream); border-bottom: 1px solid var(--sand);
+    }
+    .ck-step {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; color: var(--text-muted); padding: 6px 8px; border-radius: 10px;
+    }
+    .ck-step .num {
+      width: 22px; height: 22px; border-radius: 50%; background: var(--cream-deep); color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; flex-shrink: 0;
+    }
+    .ck-step.active { color: var(--graphite); background: var(--gold-bg); }
+    .ck-step.active .num { background: var(--graphite); color: var(--gold-light); }
+    .ck-step.done { color: var(--green); }
+    .ck-step.done .num { background: var(--green); color: #fff; }
+
+    .ck-body { padding: 18px 20px 24px; display: grid; gap: 16px; }
+    .ck-panel { background: #fff; border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 15px; display: grid; gap: 12px; }
+    .ck-panel h4 { margin: 0; font-size: 0.92rem; font-weight: 800; color: var(--graphite); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .field { display: grid; gap: 4px; }
+    .field label { font-size: 0.72rem; font-weight: 700; color: var(--graphite); text-transform: uppercase; letter-spacing: 0.04em; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--sand);
+      background: var(--cream-soft); font-size: 0.86rem; color: var(--text); outline: none; transition: var(--transition);
+    }
+    .field input:focus, .field select:focus { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 3px rgba(196, 154, 75, 0.14); }
+    .field input.invalid { border-color: var(--danger); background: #FFF8F8; }
+
+    .pay-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pay-tab-btn {
+      padding: 12px 10px; border-radius: 14px; border: 2px solid var(--sand); background: var(--cream-soft);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; transition: var(--transition);
+    }
+    .pay-tab-btn strong { font-size: 0.84rem; color: var(--graphite); }
+    .pay-tab-btn small { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+    .pay-tab-btn.active { border-color: var(--gold); background: var(--gold-bg); box-shadow: var(--shadow-xs); }
+    .pay-tab-btn.active.pix-tab { border-color: var(--green); background: var(--green-bg); }
+    .pay-tab-btn.active.pix-tab small { color: var(--green); }
+
+    /* Pix Box */
+    .pix-card { display: grid; gap: 14px; text-align: center; padding: 6px 0; }
+    .pix-qr-wrap {
+      width: 224px; height: 224px; margin: 0 auto; padding: 10px; border-radius: 16px;
+      border: 2px solid var(--sand); background: #fff; display: flex; align-items: center; justify-content: center;
+    }
+    .pix-qr-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .pix-code-box {
+      display: flex; gap: 8px; align-items: stretch;
+    }
+    .pix-code-box input {
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--sand);
+      background: var(--cream); font-size: 0.76rem; font-family: monospace; color: var(--graphite);
+    }
+    .pix-status-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;
+      padding: 8px 16px; border-radius: var(--radius-pill); background: var(--gold-bg); color: var(--gold-dark);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); animation: blink 1.2s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+
+    /* Confirmation */
+    .success-hero { text-align: center; padding: 14px 8px 4px; display: grid; gap: 10px; }
+    .success-check {
+      width: 68px; height: 68px; border-radius: 50%; margin: 0 auto;
+      background: var(--green-bg); border: 2px solid var(--green); color: var(--green);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800;
+    }
+    .success-hero h4 { margin: 0; font-family: var(--font-serif); font-size: 1.9rem; color: var(--graphite); }
+    .order-pill {
+      display: inline-block; margin: 0 auto; padding: 6px 14px; border-radius: var(--radius-pill);
+      background: var(--graphite); color: var(--gold-light); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em;
+    }
+
+    /* Info Modal */
+    .info-content { padding: 18px 20px 22px; display: grid; gap: 14px; font-size: 0.86rem; color: var(--text); }
+    .info-card { padding: 13px 15px; border-radius: var(--radius-sm); background: var(--cream); border: 1px solid var(--sand); }
+    .info-card h4 { margin: 0 0 6px; font-size: 0.92rem; color: var(--graphite); }
+    .info-card p { margin: 0; font-size: 0.81rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px); background: var(--graphite); color: var(--cream-soft);
+      border: 1px solid rgba(226, 197, 129, 0.35); padding: 11px 18px; border-radius: var(--radius-pill);
+      font-size: 0.82rem; font-weight: 600; z-index: 999; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease; box-shadow: var(--shadow-md); max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (min-width: 640px) {
+      .brand-logo { width: 48px; height: 48px; }
+      .brand-text h1 { font-size: 1.55rem; }
+      .header-actions { gap: 8px; }
+      .pill-btn { gap: 7px; padding: 7px 12px; }
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .pill-btn .label-desktop { display: inline; }
+      .wa-float .wa-label { display: inline; }
+      .hero { padding: 44px 36px; }
+      .trust-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .footer-inner { grid-template-columns: 1.4fr 1fr 1fr; }
+      .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid.cols-3 { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    @media (min-width: 768px) {
+      .header-inner { flex-direction: row; align-items: center; justify-content: space-between; padding: 13px 24px; gap: 20px; }
+      .header-top { flex: 1; flex-wrap: nowrap; }
+      .search-wrap { max-width: 400px; flex: 1; }
+      .pd-grid { grid-template-columns: 1.05fr 1fr; }
+      .pd-gallery { padding: 20px; }
+      .pd-info { padding: 26px 28px; }
+    }
+    @media (min-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+      .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 36px; }
+      .hero-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .hero-mini-card {
+        border-radius: 18px; overflow: hidden; aspect-ratio: 3 / 4; position: relative;
+        border: 1px solid rgba(226, 197, 129, 0.28); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+        cursor: pointer; transition: transform var(--transition);
+      }
+      .hero-mini-card:nth-child(2) { transform: translateY(18px); }
+      .hero-mini-card:hover { transform: translateY(-4px); }
+      .hero-mini-card img { width: 100%; height: 100%; object-fit: cover; }
+      .hero-mini-card span {
+        position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 6px 10px; border-radius: 10px;
+        background: rgba(23, 21, 19, 0.78); backdrop-filter: blur(6px); color: var(--cream-soft); font-size: 0.7rem; font-weight: 700; text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Splash -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-ring"><div class="splash-ring-inner">CK</div></div>
+    <div class="splash-brand">CK Collection</div>
+    <div class="splash-sub">Moda &amp; Perfumaria</div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    Compra <strong>100% no site</strong> com Frete Real <strong>SuperFrete</strong>
+    <span class="sep">•</span> Frete Grátis acima de <strong>R$ 299</strong>
+    <span class="sep">•</span> <strong>5% OFF no Pix</strong>
+    <span class="sep">•</span> Cupom: <strong>CK10</strong>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a href="#topo" class="brand" aria-label="CK Collection Início">
+          <div class="brand-logo">
+            <div class="brand-logo-inner" id="brandLogoSlot">
+              <span class="brand-monogram">CK</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <h1>CK Collection</h1>
+            <span>Moda &amp; Perfumaria</span>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <button class="pill-btn" id="openFavBtn" aria-label="Favoritos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="label-desktop">Favoritos</span>
+            <span class="badge-count" id="favCount">0</span>
+          </button>
+
+          <button class="pill-btn" id="openShipBtn" aria-label="Envios e Rastreio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span class="label-desktop">Envios</span>
+          </button>
+
+          <button class="pill-btn cart-btn" id="openCartBtn" aria-label="Abrir Sacola">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span class="label-desktop">Sacola</span>
+            <span class="badge-count" id="cartCount">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Buscar conjuntos, Trick Nick, Vida Fit, EVERFIT, tamanho..." autocomplete="off">
+        <button class="search-clear" id="searchClear" aria-label="Limpar busca">×</button>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="topo">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">✦ Coleção Oficial 2026 • Checkout Seguro no Site</div>
+          <h2>Elegância, Conforto <em>&amp;</em> Qualidade em Cada Detalhe</h2>
+          <p>
+            Moda Fitness em poliamida de alta compressão, conjuntos infantis Trick Nick &amp; Rovi Kids e peças femininas e masculinas selecionadas. Calcule o frete real pelo SuperFrete e finalize via Pix ou Cartão direto no site.
+          </p>
+          <div class="hero-actions">
+            <a href="#vitrine" class="btn-gold">Explorar Vitrine →</a>
+            <button type="button" class="btn-glass" id="heroShipBtn">⚡ Envios &amp; Rastreamento</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong id="heroTotalItems">75</strong><span>Peças no catálogo</span></div>
+            <div class="hero-stat"><strong>5% OFF</strong><span>Pix na hora no site</span></div>
+            <div class="hero-stat"><strong>CK10</strong><span>10% OFF no pedido</span></div>
+          </div>
+        </div>
+        <div class="hero-showcase" id="heroShowcase"></div>
+      </div>
+    </section>
+
+    <!-- Coupon Banner -->
+    <div class="coupon-banner">
+      <div class="coupon-banner-text">
+        🎁 <strong>Primeira compra?</strong> Aplique o cupom <strong>CK10</strong> na sacola para <strong>10% OFF</strong> acumulável com <strong>5% OFF no Pix</strong>.
+      </div>
+      <button type="button" class="copy-coupon-btn" id="copyCouponBtn">COPIAR CK10</button>
+    </div>
+
+    <!-- Vitrine -->
+    <section id="vitrine">
+      <div class="section-head">
+        <div>
+          <h3>Vitrine Oficial</h3>
+          <p>Toque em qualquer peça para dar zoom, escolher cor/tamanho e finalizar o pagamento direto no site.</p>
+        </div>
+      </div>
+
+      <div class="cat-scroll" id="categoryTabs" role="tablist" aria-label="Categorias"></div>
+
+      <div class="filter-bar">
+        <div class="filter-controls">
+          <select id="sizeFilter" class="filter-select" aria-label="Filtrar por tamanho">
+            <option value="ALL">Tamanho: Todos</option>
+          </select>
+          <select id="brandFilter" class="filter-select" aria-label="Filtrar por marca">
+            <option value="ALL">Marca: Todas</option>
+          </select>
+          <select id="sortSelect" class="filter-select" aria-label="Ordenar produtos">
+            <option value="featured">Ordenar: Destaques</option>
+            <option value="price-asc">Menor Preço</option>
+            <option value="price-desc">Maior Preço</option>
+            <option value="name-asc">Nome (A–Z)</option>
+          </select>
+        </div>
+        <div class="filter-meta">
+          <span id="resultsCount">75 peças</span>
+          <button type="button" class="btn-reset-filters" id="resetFiltersBtn">Limpar filtros</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+      <div class="load-more-wrap" id="loadMoreWrap"></div>
+    </section>
+
+    <!-- Trust Section -->
+    <section class="trust-grid" aria-label="Diferenciais da CK Collection">
+      <div class="trust-card">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
+        <h4>Frete Real SuperFrete</h4>
+        <p>Cotação instantânea de PAC, SEDEX, Mini Envios e Jadlog saindo de SC para todo o Brasil.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h4>Mercado Pago Transparente</h4>
+        <p>Pague via Pix (QR Code na tela com 5% OFF) ou Cartão em até 3x sem juros sem sair do site.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </div>
+        <h4>Cupom CK10 + Frete Grátis</h4>
+        <p>10% de desconto na sacola e Frete Grátis econômico acima de R$ 299.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <h4>Suporte para Dúvidas</h4>
+        <p>Dúvida sobre medidas, tecidos ou tamanhos? Nosso WhatsApp está sempre à disposição.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>CK Collection</h4>
+        <p>Moda Fitness, Infantil, Vestuário Feminino, Masculino e Perfumaria. Checkout seguro direto no site com Mercado Pago e envio rastreado via SuperFrete.</p>
+        <div class="pay-badges">
+          <span class="pay-badge">PIX 5% OFF</span>
+          <span class="pay-badge">Mercado Pago</span>
+          <span class="pay-badge">SuperFrete</span>
+          <span class="pay-badge">Visa / Master / Elo</span>
+        </div>
+      </div>
+      <div>
+        <h4>Atendimento &amp; Ajuda</h4>
+        <ul>
+          <li><button type="button" id="footerShipLink">Envios SuperFrete &amp; Rastreamento</button></li>
+          <li><button type="button" id="footerExchangeLink">Trocas e Devoluções</button></li>
+          <li><a id="footerWaLink" href="#" target="_blank" rel="noopener">Dúvidas no WhatsApp: (47) 98916-6829</a></li>
+          <li><a href="#vitrine">Explorar Todo o Catálogo</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Categorias</h4>
+        <ul id="footerCategories"></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 CK Collection — Todos os direitos reservados.</span>
+      <span>Site desenvolvido por <strong>E.DEV</strong> (@e.dev.sites)</span>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp (APENAS PARA DÚVIDAS) -->
+  <a href="#" target="_blank" rel="noopener" class="wa-float" id="waFloatBtn" aria-label="Tirar dúvidas no WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.1.55 4.16 1.59 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.24-6.2-3.51-8.42zM12.06 21.84h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.7.97.99-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.92 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+    <span class="wa-label">Dúvidas</span>
+  </a>
+
+  <!-- Product Detail & Zoom Modal -->
+  <div class="backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" id="closeProductModal" aria-label="Fechar">×</button>
+      <div class="modal-body-scroll">
+        <div class="pd-grid">
+          <div class="pd-gallery">
+            <div class="pd-img-box" id="pdImgBox">
+              <img id="pdMainImg" src="" alt="" referrerpolicy="no-referrer">
+              <span class="zoom-hint" id="zoomHint">Toque para ampliar</span>
+            </div>
+            <div class="pd-thumbs" id="pdThumbs"></div>
+          </div>
+
+          <div class="pd-info">
+            <div class="pd-sku-row" id="pdSkuRow"></div>
+            <h2 class="pd-title" id="pdTitle"></h2>
+
+            <div class="pd-price-box">
+              <div class="pd-price" id="pdPrice"></div>
+              <div class="pd-pix-line" id="pdPix"></div>
+              <div class="pd-inst-line" id="pdInstallment"></div>
+            </div>
+
+            <p class="pd-desc" id="pdDesc"></p>
+
+            <div id="pdColorWrap" style="display:none;">
+              <span class="selector-label">Escolha a cor</span>
+              <div class="chip-group" id="pdColorChips"></div>
+            </div>
+
+            <div>
+              <span class="selector-label">Escolha o tamanho</span>
+              <div class="chip-group" id="pdSizeChips"></div>
+              <div class="stock-note" id="pdStockNote" style="display:none;"></div>
+            </div>
+
+            <div class="pd-buttons">
+              <button type="button" class="btn-gold" id="pdBuyNowBtn">Comprar Agora no Site →</button>
+              <button type="button" class="btn-outline" id="pdAddCartBtn">Adicionar à Sacola</button>
+              <a href="#" target="_blank" rel="noopener" class="btn-wa-soft" id="pdWaBtn">💬 Tirar dúvida sobre medidas no WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Transparente Modal (SuperFrete + Mercado Pago 100% no Site) -->
+  <div class="backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="ckModalTitle">
+    <div class="modal modal-checkout">
+      <button type="button" class="modal-close" id="closeCheckoutModal" aria-label="Fechar Checkout">×</button>
+      <div class="modal-header">
+        <h3 id="ckModalTitle">Finalizar Compra Segura</h3>
+      </div>
+      <div class="ck-stepper" id="ckStepper">
+        <div class="ck-step active" data-step="1"><span class="num">1</span><span>Entrega</span></div>
+        <div class="ck-step" data-step="2"><span class="num">2</span><span>Pagamento</span></div>
+        <div class="ck-step" data-step="3"><span class="num">3</span><span>Confirmado</span></div>
+      </div>
+      <div class="modal-body-scroll">
+        <div class="ck-body" id="ckBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div class="backdrop" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <button type="button" class="modal-close" id="closeInfoModal" aria-label="Fechar">×</button>
+      <div class="modal-header">
+        <h3 id="infoModalTitle">Envios &amp; Rastreamento</h3>
+      </div>
+      <div class="modal-body-scroll">
+        <div class="info-content" id="infoModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer -->
+  <div class="drawer-backdrop" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Sacola de Compras">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Sua Sacola</h3>
+        <button type="button" class="drawer-close" id="closeCartBtn" aria-label="Fechar Sacola">×</button>
+      </div>
+      <div class="free-ship-bar" id="freeShipBar"></div>
+      <div class="drawer-content" id="cartContent"></div>
+      <div class="drawer-footer" id="cartFooter"></div>
+    </div>
+  </div>
+
+  <!-- Favorites Drawer -->
+  <div class="drawer-backdrop" id="favDrawer" role="dialog" aria-modal="true" aria-label="Favoritos">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Favoritos</h3>
+        <button type="button" class="drawer-close" id="closeFavBtn" aria-label="Fechar Favoritos">×</button>
+      </div>
+      <div class="drawer-content" id="favContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO PÚBLICA DA LOJA
+    // As chaves secretas (SUPERFRETE_TOKEN e MP_ACCESS_TOKEN) ficam protegidas
+    // nas Environment Variables do Netlify — NUNCA cole tokens privados aqui.
+    // =========================================================================
+    const STORE_CONFIG = {
+      storeName: "CK Collection",
+      whatsappNumber: "5547989166829", // Usado APENAS para dúvidas/suporte
+      whatsappDisplay: "(47) 98916-6829",
+      logoUrl: "",                     // Cole aqui https://i.ibb.co/... quando subir a logo CK
+      originCep: "89182000",           // CEP de despacho (89182-000)
+      freeShippingThreshold: 299.00,
+      pixDiscountRate: 0.05,           // 5% OFF no Pix
+      couponCode: "CK10",
+      couponDiscountRate: 0.10,        // 10% OFF no cupom CK10
+      installmentsMax: 3,
+      apiBase: "/api"                  // Roteado automaticamente pelo netlify.toml
+    };
+
+    // =========================================================================
+    // CATÁLOGO OFICIAL — 75 PEÇAS (76 FOTOS DIRETAS IMGBB)
+    // =========================================================================
+    const PRODUCTS = [
+  {"id":1,"sku":"CK-01","name":"Conjunto Trick Nick","category":"Menina","brand":"Trick Nick","price":99.99,"sizes":["3"],"images":["https://i.ibb.co/sJJs2T0f/IMG-0599.jpg"],"description":"Conjunto infantil Trick Nick com acabamento confortável e visual moderno, ideal para passeios e ocasiões especiais.","weightGrams":300},
+  {"id":2,"sku":"CK-02","name":"Conjunto em Algodão","category":"Menino","brand":"","price":64.9,"sizes":["10"],"images":["https://i.ibb.co/hFgng5qQ/IMG-0600.jpg"],"description":"Conjunto infantil confeccionado em algodão macio e respirável para máximo conforto no dia a dia.","weightGrams":300},
+  {"id":3,"sku":"CK-03","name":"Conjunto Vida Fit","category":"Fitness","brand":"Vida Fit","price":264.8,"sizes":["M"],"images":["https://i.ibb.co/LX97nWWR/IMG-0601.jpg"],"description":"Conjunto fitness Vida Fit de alta compressão e sustentação, perfeito para treinos intensos com estilo e segurança.","weightGrams":420},
+  {"id":4,"sku":"CK-04","name":"Legging de Poliamida","category":"Fitness","brand":"","price":79.99,"sizes":["GG"],"images":["https://i.ibb.co/WWK5GjWQ/IMG-0602.jpg"],"description":"Legging em poliamida de toque macio, excelente elasticidade e modelagem que valoriza o corpo sem transparência.","weightGrams":320},
+  {"id":5,"sku":"CK-05","name":"Conjunto Polo com Bermuda","category":"Menino","brand":"","price":99.99,"sizes":["10","12"],"images":["https://i.ibb.co/VcX2tJDv/IMG-0641.jpg"],"description":"Conjunto masculino infantil com camiseta polo elegante e bermuda confortável, ideal para passeios e eventos.","weightGrams":320},
+  {"id":6,"sku":"CK-06","name":"Conjunto Polo com Bermuda","category":"Menino","brand":"","price":99.99,"sizes":["10"],"images":["https://i.ibb.co/F4XKNSY5/IMG-0642.png"],"description":"Conjunto masculino infantil com camiseta polo e bermuda coordenada. Caimento impecável e conforto prolongado.","weightGrams":320},
+  {"id":7,"sku":"CK-07","name":"Conjunto Polo com Bermuda","category":"Menino","brand":"","price":99.99,"sizes":["14"],"images":["https://i.ibb.co/SwQ0Zcv0/IMG-0643.jpg"],"description":"Conjunto masculino infantil com camiseta polo e bermuda alinhada no tamanho 14. Versátil para festas e dia a dia.","weightGrams":350},
+  {"id":8,"sku":"CK-08","name":"Conjunto Trick Nick Camiseta com Bermuda Estilo Sarja","category":"Menino","brand":"Trick Nick","price":89.99,"sizes":["4"],"images":["https://i.ibb.co/k6Bykctd/IMG-0644.png"],"description":"Conjunto Trick Nick com camiseta confortável e bermuda estilo sarja de ótimo caimento.","weightGrams":300},
+  {"id":9,"sku":"CK-09","name":"Conjunto Trick Nick Camiseta com Bermuda","category":"Menino","brand":"Trick Nick","price":89.99,"sizes":["12"],"images":["https://i.ibb.co/wF7rh5D3/IMG-0645.png"],"description":"Conjunto Trick Nick juvenil masculino combinando estilo despojado e tecido leve para toda ocasião.","weightGrams":330},
+  {"id":10,"sku":"CK-10","name":"Conjunto Trick Nick Camiseta com Bermuda","category":"Menino","brand":"Trick Nick","price":89.99,"sizes":["12"],"images":["https://i.ibb.co/tw2prZLM/IMG-0646.png"],"description":"Conjunto Trick Nick masculino com camiseta e bermuda coordenada. Conforto e durabilidade para acompanhar a rotina.","weightGrams":330},
+  {"id":11,"sku":"CK-11","name":"Conjunto Trick Nick Gola Polo e Bermuda Estilo Social","category":"Menino","brand":"Trick Nick","price":89.99,"sizes":["4","8"],"images":["https://i.ibb.co/W4L8tqNs/IMG-0647.jpg"],"description":"Conjunto Trick Nick com gola polo sofisticada e bermuda estilo social, perfeito para festas e comemorações.","weightGrams":320},
+  {"id":12,"sku":"CK-12","name":"Conjunto Trick Nick Camisa com Bermuda Estilo Social","category":"Menino","brand":"Trick Nick","price":89.99,"sizes":["4","8"],"images":["https://i.ibb.co/Gfk8kBkT/IMG-0648.png"],"description":"Conjunto Trick Nick elegante com camisa e bermuda estilo social, trazendo charme e liberdade de movimento.","weightGrams":320},
+  {"id":13,"sku":"CK-13","name":"Conjunto Trick Nick Camiseta e Bermuda Jeans","category":"Menino","brand":"Trick Nick","price":99.99,"sizes":["6","8"],"images":["https://i.ibb.co/6cTY3Rby/IMG-0651.jpg"],"description":"Conjunto Trick Nick clássico e estiloso com camiseta e bermuda jeans resistente.","weightGrams":360},
+  {"id":14,"sku":"CK-14","name":"Conjunto Trick Nick Camiseta e Bermuda Estilo Social","category":"Menino","brand":"Trick Nick","price":89.99,"sizes":["6"],"images":["https://i.ibb.co/Rkv0122z/IMG-0650.png"],"description":"Conjunto Trick Nick com camiseta e bermuda estilo social, unindo visual alinhado e conforto infantil.","weightGrams":310},
+  {"id":15,"sku":"CK-15","name":"Conjunto Kangulu Camiseta e Bermuda Algodão com Poliéster","category":"Menino","brand":"Kangulu","price":55.0,"sizes":["6"],"images":["https://i.ibb.co/2GSCHZ9/IMG-0652.png"],"description":"Conjunto Kangulu leve em algodão com poliéster, praticidade e fácil lavagem para o dia a dia.","weightGrams":260},
+  {"id":16,"sku":"CK-16","name":"Camiseta Manga Longa Algodão","category":"Menino","brand":"","price":25.0,"sizes":["1"],"images":["https://i.ibb.co/bg9W87qb/IMG-0653.png"],"description":"Camiseta infantil de manga longa 100% toque de algodão macio, ótima para dias amenos.","weightGrams":160},
+  {"id":17,"sku":"CK-17","name":"Moletinho Tiki Lilki","category":"Menino","brand":"Tiki Lilki","price":25.0,"sizes":["1"],"images":["https://i.ibb.co/v6VCT4br/IMG-0654.png"],"description":"Moletinho infantil Tiki Lilki super confortável e quentinho sem pesar, ideal para meia-estação.","weightGrams":200},
+  {"id":18,"sku":"CK-18","name":"Camiseta Migus Algodão","category":"Menino","brand":"Migus","price":20.0,"sizes":["3"],"images":["https://i.ibb.co/yBRvz1xV/IMG-0655.jpg"],"description":"Camiseta infantil Migus confeccionada em algodão macio com modelagem soltinha.","weightGrams":140},
+  {"id":19,"sku":"CK-19","name":"Bermuda Vida Fit","category":"Fitness","brand":"Vida Fit","price":124.99,"sizes":["P","M","G"],"images":["https://i.ibb.co/XZP4tpnv/c6fa9950-544a-46cd-beb1-ffa77c56958f-jpg.jpg"],"description":"Bermuda fitness Vida Fit com cós anatômico e compressão confortável que não enrola durante o treino.","weightGrams":250},
+  {"id":20,"sku":"CK-20","name":"Bermuda com Bolsos Laterais Vida Fit","category":"Fitness","brand":"Vida Fit","price":109.99,"sizes":["G"],"images":["https://i.ibb.co/WNdNMNW4/b901a667-69cb-410f-922b-07d472c06f78-JPG.jpg"],"description":"Bermuda Vida Fit prática com bolsos laterais para celular e chaves, ideal para corrida e academia.","weightGrams":260},
+  {"id":21,"sku":"CK-21","name":"Bermuda Visco Linho","category":"Vestuário","brand":"","price":65.0,"sizes":["P","M","G"],"variants":{"Azul":["P"],"Preta":["M","G"],"Off":["M"]},"images":["https://i.ibb.co/0pM4nGpR/95c4b189-b7be-4dd9-a5d8-d932824f9c4d-JPG.jpg"],"description":"Bermuda elegante em visco linho com caimento fresco e sofisticado. Escolha a cor para conferir os tamanhos disponíveis.","weightGrams":260},
+  {"id":22,"sku":"CK-22","name":"Calça Visco Linho","category":"Vestuário","brand":"","price":85.0,"sizes":["P","M","G","GG"],"variants":{"Preta":["M","G"],"Off":["P","G","GG"]},"images":["https://i.ibb.co/tTPG2RZm/6159-E407-8640-410-F-AA01-20-AC6-C0-EF1-DA.png"],"description":"Calça feminina em visco linho leve e atemporal. Selecione a cor desejada para ver a numeração disponível.","weightGrams":350},
+  {"id":23,"sku":"CK-23","name":"Bermuda Alfaiataria","category":"Vestuário","brand":"","price":65.0,"sizes":["M","G","GG"],"images":["https://i.ibb.co/Z6NpD5Bn/IMG-0425-jpg.jpg"],"description":"Bermuda em corte de alfaiataria estruturado, unindo elegância e praticidade para produções casuais ou sociais.","weightGrams":280},
+  {"id":24,"sku":"CK-24","name":"Body Dry Fit","category":"Fitness","brand":"","price":44.9,"sizes":["M"],"images":["https://i.ibb.co/fdNkqGnN/33759026-E78-D-448-E-B626-645-BD38130-E4.png"],"description":"Body leve em tecido Dry Fit de secagem rápida e excelente respirabilidade para treinos e composições esportivas.","weightGrams":200},
+  {"id":25,"sku":"CK-25","name":"Macacão de Compressão TIÊ","category":"Fitness","brand":"TIÊ","price":129.99,"sizes":["M"],"images":["https://i.ibb.co/jkF6qqNR/IMG-0796-jpg.jpg"],"description":"Macacão fitness TIÊ de alta compressão com modelagem anatômica que esculpe a silhueta e oferece liberdade total.","weightGrams":380},
+  {"id":26,"sku":"CK-26","name":"Top Vida Fit (Poliamida e Elastano)","category":"Fitness","brand":"Vida Fit","price":119.9,"sizes":["M","G"],"images":["https://i.ibb.co/dJpjSn9g/IMG-0795-jpg.jpg"],"description":"Top Vida Fit confeccionado em poliamida e elastano premium, proporcionando firmeza e conforto o treino inteiro.","weightGrams":180},
+  {"id":27,"sku":"CK-27","name":"Bermuda VOUG (Elastano e Poliéster)","category":"Fitness","brand":"VOUG","price":65.0,"sizes":["G"],"images":["https://i.ibb.co/gb7Nb4ZW/IMG-0794.png"],"description":"Bermuda fitness VOUG em elastano e poliéster de toque suave, ajuste firme e ótima mobilidade.","weightGrams":220},
+  {"id":28,"sku":"CK-28","name":"Bermuda com Bolso (Poliamida e Elastano)","category":"Fitness","brand":"","price":69.99,"sizes":["GG"],"images":["https://i.ibb.co/7dDNYkph/B5580969-231-D-4-F3-A-9297-BB62-F027-B6-F0-jpg.jpg"],"description":"Bermuda fitness em poliamida e elastano equipada com bolso funcional, perfeita para corridas e caminhadas.","weightGrams":250},
+  {"id":29,"sku":"CK-29","name":"Bermuda Feminina Dry Fit","category":"Fitness","brand":"","price":89.99,"sizes":["GG"],"images":["https://i.ibb.co/zHGZ8DFX/B66-B8-D3-F-EE5-F-46-DD-ADB6-1539-F4-B7-E292.png"],"description":"Bermuda feminina Dry Fit respirável com secagem rápida, garantindo leveza mesmo nos treinos mais puxados.","weightGrams":240},
+  {"id":30,"sku":"CK-30","name":"Legging EVERFIT (Elastano e Poliéster)","category":"Fitness","brand":"EVERFIT","price":69.99,"sizes":["M"],"images":["https://i.ibb.co/qL9f72Qj/F4986-E12-DA8-B-40-B7-B8-B3-175-BEE117663-jpg.jpg"],"description":"Legging EVERFIT em elastano e poliéster com excelente ajuste corporal e ótimo custo-benefício.","weightGrams":300},
+  {"id":31,"sku":"CK-31","name":"Bermuda com Bolso Vida Fit","category":"Fitness","brand":"Vida Fit","price":124.99,"sizes":["G"],"images":["https://i.ibb.co/ZzjnHJNx/e0e6e688-a359-4608-bf9b-c8b7f6311a49-jpg.jpg"],"description":"Bermuda Vida Fit com bolso lateral prático e compressão equilibrada para performance e estilo.","weightGrams":260},
+  {"id":32,"sku":"CK-32","name":"Camiseta Algodão","category":"Menina","brand":"","price":19.99,"sizes":["12"],"images":["https://i.ibb.co/C5D0RzSN/IMG-6896.png"],"description":"Camiseta infantil em algodão confortável, leve e prática para o dia a dia.","weightGrams":160},
+  {"id":33,"sku":"CK-33","name":"Camiseta Algodão","category":"Menina","brand":"","price":19.99,"sizes":["4"],"images":["https://i.ibb.co/tMNJvTdR/IMG-6901.png"],"description":"Camiseta infantil em algodão macio no tamanho 4, perfeita para brincar com conforto.","weightGrams":140},
+  {"id":34,"sku":"CK-34","name":"Camiseta Algodão","category":"Menina","brand":"","price":19.99,"sizes":["12"],"images":["https://i.ibb.co/BK6XzXHS/IMG-8241-JPG.jpg"],"description":"Camiseta infantil de algodão respirável com modelagem confortável no tamanho 12.","weightGrams":160},
+  {"id":35,"sku":"CK-35","name":"Pijama Brilha no Escuro","category":"Menina","brand":"","price":49.99,"sizes":["10"],"images":["https://i.ibb.co/Cpx985cp/IMG-0551-JPG.jpg"],"description":"Pijama divertido com detalhes que brilham no escuro e tecido super aconchegante para noites tranquilas.","weightGrams":250},
+  {"id":36,"sku":"CK-36","name":"Conjunto Trick Nick Ciganinha","category":"Menina","brand":"Trick Nick","price":74.99,"sizes":["6","12"],"images":["https://i.ibb.co/hJZmHzt5/3900176-C-5-E0-E-4-D9-F-89-EC-4-F5-A7567731-A.png"],"description":"Conjunto Trick Nick feminino estilo ciganinha cheio de charme e frescor para dias ensolarados.","weightGrams":280},
+  {"id":37,"sku":"CK-37","name":"Conjunto Trick Nick Ciganinha","category":"Menina","brand":"Trick Nick","price":74.9,"sizes":["8","14"],"images":["https://i.ibb.co/3yVkjs0m/220519-F3-AD71-4-E0-D-B5-AF-FA43-A7-AEDB58.png"],"description":"Conjunto Trick Nick ciganinha delicado e confortável nos tamanhos 8 e 14.","weightGrams":290},
+  {"id":38,"sku":"CK-38","name":"Conjunto Trick Nick Camiseta e Shorts Saia Tule","category":"Menina","brand":"Trick Nick","price":89.99,"sizes":["2","3"],"images":["https://i.ibb.co/fVBycHWV/AE508359-26-E5-4144-9-A0-F-5-D256-DBF8896.png"],"description":"Conjunto encantador Trick Nick com camiseta e shorts saia em tule, garantindo estilo e liberdade para brincar.","weightGrams":260},
+  {"id":39,"sku":"CK-39","name":"Conjunto Trick Nick Camiseta e Shorts Saia em Tule","category":"Menina","brand":"Trick Nick","price":89.99,"sizes":["3"],"images":["https://i.ibb.co/9kWP3scx/4-EF44266-48-BD-4-E54-96-F6-BD11-CE40-B6-B7.png"],"description":"Conjunto Trick Nick delicado com shorts saia em tule leve e camiseta coordenada.","weightGrams":260},
+  {"id":40,"sku":"CK-40","name":"Conjunto Trick Nick Camiseta e Shorts Jeans","category":"Menina","brand":"Trick Nick","price":89.99,"sizes":["1","2"],"stockBySize":{"1":1,"2":2},"images":["https://i.ibb.co/zVbD7Jqv/FEE106-D8-696-A-4973-A1-DD-2-C1-EA2-B2-C5-EB.png"],"description":"Conjunto Trick Nick com camiseta e shorts jeans super fofo. Estoque limitado por tamanho.","weightGrams":300},
+  {"id":41,"sku":"CK-41","name":"Conjunto Rovi Kids Camiseta e Shorts","category":"Menina","brand":"Rovi Kids","price":64.9,"sizes":["1","8"],"images":["https://i.ibb.co/C31cpvmk/IMG-9888-JPG.jpg"],"description":"Conjunto Rovi Kids com camiseta e shorts confortável e leve, perfeito para passeios e diversão.","weightGrams":260},
+  {"id":42,"sku":"CK-42","name":"Conjunto Rovi Kids Camiseta e Shorts","category":"Menina","brand":"Rovi Kids","price":64.9,"sizes":["8"],"images":["https://i.ibb.co/wFv2mX4S/DDFB8572-F86-B-44-F6-BBC5-4591-F0-DA9883.png"],"description":"Conjunto Rovi Kids cheio de estilo no tamanho 8, confeccionado para o conforto diário.","weightGrams":260},
+  {"id":43,"sku":"CK-43","name":"Conjunto Rovi Kids Camiseta e Shorts","category":"Menina","brand":"Rovi Kids","price":64.9,"sizes":["10"],"images":["https://i.ibb.co/V0xX44p8/IMG-0550-JPG.jpg"],"description":"Conjunto Rovi Kids versátil com camiseta e shorts leve no tamanho 10.","weightGrams":270},
+  {"id":44,"sku":"CK-44","name":"Conjunto Rovi Kids Camiseta e Shorts","category":"Menina","brand":"Rovi Kids","price":64.9,"sizes":["1"],"images":["https://i.ibb.co/6RTbQkBQ/IMG-0545-JPG.jpg"],"description":"Conjunto Rovi Kids tamanho 1 com tecido macio e modelagem pensada para os primeiros passos.","weightGrams":220},
+  {"id":45,"sku":"CK-45","name":"Conjunto Trick Nick Camiseta e Shorts","category":"Menina","brand":"Trick Nick","price":79.99,"sizes":["8"],"images":["https://i.ibb.co/ynNvttQT/72587940-3359-40-F8-8-CAA-4-B36017-D77-DE.png"],"description":"Conjunto Trick Nick confortável e estiloso com camiseta e shorts coordenado.","weightGrams":270},
+  {"id":46,"sku":"CK-46","name":"Conjunto Trick Nick Camiseta e Shorts Jeans","category":"Menina","brand":"Trick Nick","price":89.99,"sizes":["6"],"images":["https://i.ibb.co/DD2zFSj8/7-BF282-FF-4594-4-D48-BFB6-98-A829197-C5-F.png"],"description":"Conjunto Trick Nick feminino combinando camiseta macia e shorts jeans moderno.","weightGrams":320},
+  {"id":47,"sku":"CK-47","name":"Conjunto Trick Nick Camiseta Manga Longa e Shorts Saia Jeans","category":"Menina","brand":"Trick Nick","price":89.99,"sizes":["6","8"],"images":["https://i.ibb.co/Y77KLHrT/FC8-A1-C82-6168-49-A2-BD6-E-E88-A6-D5-B952-E.png"],"description":"Conjunto Trick Nick estiloso com camiseta de manga longa e shorts saia jeans para looks cheios de atitude.","weightGrams":340},
+  {"id":48,"sku":"CK-48","name":"Conjunto Trick Nick Camiseta Manga Longa e Saia Jeans","category":"Menina","brand":"Trick Nick","price":79.99,"sizes":["6","8"],"images":["https://i.ibb.co/gZv643YN/IMG-0046-jpg.jpg"],"description":"Conjunto Trick Nick charmosa com manga longa e saia jeans confortável nos tamanhos 6 e 8.","weightGrams":330},
+  {"id":49,"sku":"CK-49","name":"Conjunto Trick Nick","category":"Menina","brand":"Trick Nick","price":65.99,"sizes":["8"],"images":["https://i.ibb.co/qL5Zv20Q/AABC72-AD-DF3-F-4-F92-9-B38-9-F37-D030-BF82.png"],"description":"Conjunto Trick Nick infantil feminino no tamanho 8 com ótimo caimento e acabamento caprichado.","weightGrams":260},
+  {"id":50,"sku":"CK-50","name":"Conjunto Trick Nick","category":"Menina","brand":"Trick Nick","price":65.99,"sizes":["4"],"images":["https://i.ibb.co/ycPbjhYh/3-C633256-5-A49-410-B-AC59-E693-D556-FA16.png"],"description":"Conjunto Trick Nick infantil feminino no tamanho 4, conforto garantido para passear e brincar.","weightGrams":250},
+  {"id":51,"sku":"CK-51","name":"Legging Poliéster e Elastano","category":"Menina","brand":"","price":24.0,"sizes":["8","12"],"images":["https://i.ibb.co/1fsjF05c/IMG-0785.png"],"description":"Legging infantil em poliéster e elastano flexível e resistente para acompanhar todas as atividades.","weightGrams":180},
+  {"id":52,"sku":"CK-52","name":"Vestido","category":"Menina","brand":"","price":25.0,"sizes":["4"],"images":["https://i.ibb.co/ksdRq0ND/IMG-3516-jpg.jpg"],"description":"Vestido infantil leve e confortável no tamanho 4, ideal para dias quentes e passeios.","weightGrams":180},
+  {"id":53,"sku":"CK-53","name":"Macacão Pelúcia","category":"Menina","brand":"","price":99.99,"sizes":["16"],"images":["https://i.ibb.co/FLQtzBcj/40-E7453-D-AFF4-4-DD3-9534-18-B923087918.png"],"description":"Macacão pelúcia super macio e quentinho no tamanho 16, abraço confortável nos dias frios.","weightGrams":520},
+  {"id":54,"sku":"CK-54","name":"Conjunto Moletom","category":"Menina","brand":"","price":74.99,"sizes":["12"],"images":["https://i.ibb.co/rf4t3fWR/BB4-C81-FF-9-A99-4-C66-899-C-BA4-FD4-D9-F173.png"],"description":"Conjunto de moletom aconchegante tamanho 12, perfeito para encarar o friozinho com estilo.","weightGrams":460},
+  {"id":55,"sku":"CK-55","name":"Conjunto Poliamida e Elastano","category":"Fitness","brand":"","price":139.99,"sizes":["M"],"images":["https://i.ibb.co/PvpzSfhn/IMG-8086.png"],"description":"Conjunto fitness em poliamida e elastano com compressão firme, toque gelado e ótimo caimento.","weightGrams":380},
+  {"id":56,"sku":"CK-56","name":"Conjunto Poliéster e Elastano","category":"Fitness","brand":"","price":109.99,"sizes":["GG"],"images":["https://i.ibb.co/d4LSDqBm/90695505-A5-A6-42-C9-989-B-74-ECACED02-A9.png"],"description":"Conjunto fitness em poliéster e elastano tamanho GG com ótimo suporte e liberdade de movimento.","weightGrams":380},
+  {"id":57,"sku":"CK-57","name":"Top Vida Fit","category":"Fitness","brand":"Vida Fit","price":119.9,"sizes":["GG"],"images":["https://i.ibb.co/4DnHFY9/7fb1bd66-d9a7-4ee6-9b7d-bbb9898b6192-jpg.jpg"],"description":"Top Vida Fit tamanho GG com sustentação reforçada e modelagem pensada para treinos seguros.","weightGrams":190},
+  {"id":58,"sku":"CK-58","name":"Top Poliamida e Elastano com Detalhe nas Costas","category":"Fitness","brand":"","price":69.99,"sizes":["M"],"images":["https://i.ibb.co/pYH1CFH/IMG-0792.png"],"description":"Top fitness em poliamida e elastano com recorte estiloso nas costas e alta respirabilidade.","weightGrams":160},
+  {"id":59,"sku":"CK-59","name":"Top Poliamida e Elastano com Detalhe nas Costas","category":"Fitness","brand":"","price":69.99,"sizes":["G"],"images":["https://i.ibb.co/ccLCWknd/IMG-0793.png"],"description":"Top fitness em poliamida e elastano com detalhe elegante nas costas no tamanho G.","weightGrams":170},
+  {"id":60,"sku":"CK-60","name":"Top Tira EVERFIT","category":"Fitness","brand":"EVERFIT","price":65.0,"sizes":["M"],"images":["https://i.ibb.co/8DkG5CsK/IMG-0791.png"],"description":"Top EVERFIT com detalhe de tiras delicadas que unem design moderno e firmeza nos treinos.","weightGrams":150},
+  {"id":61,"sku":"CK-61","name":"Top EVERFIT (Poliamida e Elastano)","category":"Fitness","brand":"EVERFIT","price":65.0,"sizes":["P","G"],"images":["https://i.ibb.co/Q71k0sxd/IMG-6505-jpg.jpg"],"description":"Top EVERFIT confeccionado em poliamida e elastano, ótimo suporte e toque suave nos tamanhos P e G.","weightGrams":160},
+  {"id":62,"sku":"CK-62","name":"Top Costas em X EVERFIT (Poliamida e Elastano)","category":"Fitness","brand":"EVERFIT","price":65.0,"sizes":["M"],"images":["https://i.ibb.co/zhxMhVfL/IMG-6507-jpg.jpg"],"description":"Top EVERFIT com alças cruzadas nas costas em X para maior sustentação e mobilidade dos ombros.","weightGrams":160},
+  {"id":63,"sku":"CK-63","name":"Top Tira EVERFIT (Poliamida e Elastano)","category":"Fitness","brand":"EVERFIT","price":65.0,"sizes":["M"],"images":["https://i.ibb.co/ch9Qqthz/IMG-6498-jpg.jpg"],"description":"Top EVERFIT em poliamida e elastano com tiras modernas no tamanho M.","weightGrams":155},
+  {"id":64,"sku":"CK-64","name":"Top EVERFIT (Poliamida e Elastano)","category":"Fitness","brand":"EVERFIT","price":65.0,"sizes":["P"],"images":["https://i.ibb.co/YFV9W2M6/IMG-6503-jpg.jpg"],"description":"Top EVERFIT em poliamida e elastano no tamanho P, perfeito para academia, pilates ou caminhadas.","weightGrams":150},
+  {"id":65,"sku":"CK-65","name":"Camiseta Algodão Marvel","category":"Menino","brand":"Marvel","price":39.99,"sizes":["16"],"images":["https://i.ibb.co/5h0cwjdc/IMG-0790.png"],"description":"Camiseta juvenil Marvel em algodão confortável tamanho 16, estilo geek autêntico para o dia a dia.","weightGrams":180},
+  {"id":66,"sku":"CK-66","name":"Vestido em Tule","category":"Vestuário","brand":"","price":129.99,"sizes":["M"],"images":["https://i.ibb.co/HDnmdFK0/B29-FB54-A-4211-4-A61-9-A92-D301-E7-AFB649.png"],"description":"Vestido feminino elegante confeccionado em tule leve de caimento fluido, destaque garantido em eventos.","weightGrams":260},
+  {"id":67,"sku":"CK-67","name":"Vestido em Tule","category":"Vestuário","brand":"","price":139.99,"sizes":["G"],"images":["https://i.ibb.co/7d32644n/5-D932294-70-DD-42-A0-BBD6-0-B8-C96-ADA29-B.png"],"description":"Vestido feminino em tule sofisticado no tamanho G com caimento impecável e toque leve.","weightGrams":270},
+  {"id":68,"sku":"CK-68","name":"Vestido em Tule","category":"Vestuário","brand":"","price":129.99,"sizes":["P","M"],"images":["https://i.ibb.co/y3X5BM6/AFFAC9-A9-9-E83-4-F5-E-836-C-436-B81-CBC280.png"],"description":"Vestido feminino em tecido tule delicado disponível nos tamanhos P e M.","weightGrams":250},
+  {"id":69,"sku":"CK-69","name":"Camiseta Vida Fit Dry Fit","category":"Fitness","brand":"Vida Fit","price":79.99,"sizes":["P"],"images":["https://i.ibb.co/Cp7smdBZ/IMG-9136-jpg.jpg"],"description":"Camiseta fitness Vida Fit em Dry Fit leve e respirável, mantendo o corpo seco durante toda a atividade.","weightGrams":170},
+  {"id":70,"sku":"CK-70","name":"Body com Bojo","category":"Vestuário","brand":"","price":19.99,"sizes":["P","M"],"images":["https://i.ibb.co/m5kpN5xj/IMG-5054.png"],"description":"Body feminino versátil com bojo embutido para melhor sustentação e ajuste ao corpo.","weightGrams":170},
+  {"id":71,"sku":"CK-71","name":"Body com Bojo","category":"Vestuário","brand":"","price":20.0,"sizes":["P","M"],"images":["https://i.ibb.co/yn70szQf/IMG-0789.png"],"description":"Body feminino elegante com bojo, perfeito para combinar com jeans, alfaiataria ou saias.","weightGrams":170},
+  {"id":72,"sku":"CK-72","name":"Babylook Manga Japonesa","category":"Vestuário","brand":"","price":39.99,"sizes":["M"],"images":["https://i.ibb.co/5g5JhWGG/3-C1089-F9-DB83-4-ECE-A341-7-C3384-ACA0-E8.png"],"description":"Babylook feminina moderna com manga japonesa de caimento leve e elegante.","weightGrams":150},
+  {"id":73,"sku":"CK-73","name":"Babylook Viscose","category":"Vestuário","brand":"","price":19.99,"sizes":["P"],"images":["https://i.ibb.co/gb5hXXS1/IMG-8235-JPG.jpg"],"description":"Babylook em viscose macia e fresca no tamanho P, ideal para looks casuais confortáveis.","weightGrams":140},
+  {"id":74,"sku":"CK-74","name":"Babylook Viscose","category":"Vestuário","brand":"","price":24.99,"sizes":["M"],"images":["https://i.ibb.co/C5QG369Z/9613-D3-BD-2826-4-C5-E-A7-C3-0-D5154-F51194.png"],"description":"Babylook em viscose leve de ótimo toque no tamanho M.","weightGrams":145},
+  {"id":75,"sku":"CK-75","name":"Camiseta Masculina","category":"Masculino","brand":"","price":44.9,"sizes":["M"],"images":["https://i.ibb.co/4wJzfSQp/508-A8247-EA8-F-435-F-9-F93-250926-AC48-C3.png","https://i.ibb.co/HpbmZ251/87-CCEB4-A-8-A5-A-4-B0-E-9-F0-D-83-B093-CAFA8-E.png"],"imageLabels":["Frente","Verso"],"description":"Camiseta masculina adulta tamanho M. Confira os detalhes de frente e verso na galeria.","weightGrams":220}
+];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const memoryStorage = {};
+    function safeGet(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return memoryStorage[key] !== undefined ? memoryStorage[key] : fallback;
+      }
+    }
+    function safeSet(key, val) {
+      memoryStorage[key] = val;
+      try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const state = {
+      category: "Todos",
+      size: "ALL",
+      brand: "ALL",
+      sort: "featured",
+      search: "",
+      visibleCount: 24,
+      favorites: safeGet("ck_favs_v3", []),
+      cart: safeGet("ck_cart_v3", []),
+      couponApplied: safeGet("ck_coupon_v3", ""),
+      // Server runtime config (/api/config)
+      serverConfig: {
+        loaded: false,
+        mpPublicKey: "",
+        mpEnabled: false,
+        superfreteEnabled: false
+      },
+      // Shipping (SuperFrete)
+      cep: "",
+      cepAddressText: "",
+      shippingLoading: false,
+      shippingError: "",
+      shippingSource: "",
+      shippingWarning: "",
+      shippingOptions: [],
+      selectedShipId: "",
+      // Product Modal
+      activeProduct: null,
+      activeColor: null,
+      activeSize: null,
+      activeImgIndex: 0,
+      // Checkout Modal
+      ckStep: 1,
+      ckPayMethod: "pix",
+      ckCustomer: {
+        name: "",
+        email: "",
+        cpf: "",
+        phone: "",
+        street: "",
+        number: "",
+        complement: "",
+        district: "",
+        city: "",
+        state: ""
+      },
+      ckError: "",
+      ckBusy: false,
+      pixData: null,
+      pixPollTimer: null,
+      cardBrickController: null,
+      confirmedOrder: null
+    };
+
+    const CATEGORIES_ORDER = ["Todos", "Fitness", "Menina", "Menino", "Vestuário", "Masculino", "Perfumaria"];
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+    function pixPrice(v) {
+      return Number((v * (1 - STORE_CONFIG.pixDiscountRate)).toFixed(2));
+    }
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function buildWaLink(text) {
+      return "https://wa.me/" + STORE_CONFIG.whatsappNumber + "?text=" + encodeURIComponent(text);
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+    function getProductById(id) { return PRODUCTS.find(p => p.id === id); }
+    function getSizeStock(p, size) {
+      return (p && p.stockBySize && p.stockBySize[size] !== undefined) ? p.stockBySize[size] : 99;
+    }
+    function getAvailableSizesForColor(p, color) {
+      return (p.variants && color && p.variants[color]) ? p.variants[color] : (p.sizes || []);
+    }
+    function getCartSubtotal() {
+      return Number(state.cart.reduce((sum, item) => {
+        const p = getProductById(item.id);
+        return sum + (p ? p.price * item.qty : 0);
+      }, 0).toFixed(2));
+    }
+    function getCartItemCount() {
+      return state.cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+    function getSelectedShip() {
+      return state.shippingOptions.find(o => o.id === state.selectedShipId) || state.shippingOptions[0] || null;
+    }
+    function computeClientTotals(payMethod) {
+      const subtotal = getCartSubtotal();
+      const couponDiscount = state.couponApplied === STORE_CONFIG.couponCode
+        ? Number((subtotal * STORE_CONFIG.couponDiscountRate).toFixed(2))
+        : 0;
+      const afterCoupon = Math.max(0, subtotal - couponDiscount);
+      const pixDiscount = payMethod === "pix"
+        ? Number((afterCoupon * STORE_CONFIG.pixDiscountRate).toFixed(2))
+        : 0;
+      const ship = getSelectedShip();
+      const shipCost = ship ? Number(ship.cost) : 0;
+      const total = Number(Math.max(0.01, afterCoupon - pixDiscount + shipCost).toFixed(2));
+      return { subtotal, couponDiscount, pixDiscount, ship, shipCost, total };
+    }
+    function maskCep(val) {
+      const d = String(val || "").replace(/\D/g, "").slice(0, 8);
+      return d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+    }
+    function maskCpf(val) {
+      const d = String(val || "").replace(/\D/g, "").slice(0, 11);
+      if (d.length > 9) return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6,9)}-${d.slice(9)}`;
+      if (d.length > 6) return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6)}`;
+      if (d.length > 3) return `${d.slice(0,3)}.${d.slice(3)}`;
+      return d;
+    }
+    function maskPhone(val) {
+      const d = String(val || "").replace(/\D/g, "").slice(0, 11);
+      if (d.length > 10) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+      if (d.length > 6) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+      if (d.length > 2) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+      return d;
+    }
+    function isValidCpf(cpfRaw) {
+      const cpf = String(cpfRaw || "").replace(/\D/g, "");
+      if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += parseInt(cpf[i], 10) * (10 - i);
+      let d1 = 11 - (sum % 11);
+      if (d1 >= 10) d1 = 0;
+      if (d1 !== parseInt(cpf[9], 10)) return false;
+      sum = 0;
+      for (let i = 0; i < 10; i++) sum += parseInt(cpf[i], 10) * (11 - i);
+      let d2 = 11 - (sum % 11);
+      if (d2 >= 10) d2 = 0;
+      return d2 === parseInt(cpf[10], 10);
+    }
+
+    // =========================================================================
+    // API CALLS (NETLIFY FUNCTIONS)
+    // =========================================================================
+    async function loadServerConfig() {
+      try {
+        const res = await fetch(`${STORE_CONFIG.apiBase}/config`);
+        if (res.ok) {
+          const data = await res.json();
+          state.serverConfig = {
+            loaded: true,
+            mpPublicKey: data.mpPublicKey || "",
+            mpEnabled: Boolean(data.mpEnabled),
+            superfreteEnabled: Boolean(data.superfreteEnabled)
+          };
+          if (data.originCep) STORE_CONFIG.originCep = data.originCep;
+        }
+      } catch (e) {
+        state.serverConfig.loaded = false;
+      }
+    }
+
+    async function fetchSuperfreteQuotes(cepRaw, onDone) {
+      const digits = String(cepRaw || "").replace(/\D/g, "");
+      if (digits.length !== 8) {
+        state.shippingError = "Informe um CEP válido com 8 números.";
+        if (onDone) onDone();
+        return;
+      }
+      if (state.cart.length === 0) {
+        state.shippingError = "Adicione pelo menos 1 peça na sacola para calcular o frete.";
+        if (onDone) onDone();
+        return;
+      }
+
+      state.cep = maskCep(digits);
+      state.shippingLoading = true;
+      state.shippingError = "";
+      state.shippingWarning = "";
+      if (onDone) onDone();
+
+      try {
+        const res = await fetch(`${STORE_CONFIG.apiBase}/frete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cep: digits,
+            items: state.cart.map(i => ({ id: i.id, qty: i.qty, size: i.size, color: i.color }))
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Erro ao consultar SuperFrete.");
+        }
+        state.shippingOptions = Array.isArray(data.options) ? data.options : [];
+        state.shippingSource = data.source || "superfrete";
+        state.shippingWarning = data.warning || "";
+        if (state.shippingOptions.length > 0) {
+          const keep = state.shippingOptions.find(o => o.id === state.selectedShipId);
+          state.selectedShipId = keep ? keep.id : state.shippingOptions[0].id;
+        }
+        if (data.address) {
+          const a = data.address;
+          state.cepAddressText = [a.city, a.state].filter(Boolean).join(" - ");
+          if (a.street && !state.ckCustomer.street) state.ckCustomer.street = a.street;
+          if (a.district && !state.ckCustomer.district) state.ckCustomer.district = a.district;
+          if (a.city) state.ckCustomer.city = a.city;
+          if (a.state) state.ckCustomer.state = a.state;
+        }
+      } catch (err) {
+        // Fallback se estiver abrindo index.html offline fora do Netlify
+        state.shippingError = err.message === "Failed to fetch"
+          ? "Servidor de frete indisponível localmente. Publique no Netlify para ativar o SuperFrete em tempo real."
+          : err.message;
+        state.shippingOptions = [];
+      } finally {
+        state.shippingLoading = false;
+        if (onDone) onDone();
+      }
+    }
+
+    // =========================================================================
+    // BRANDING & VITRINE
+    // =========================================================================
+    function initBranding() {
+      if (STORE_CONFIG.logoUrl) {
+        document.getElementById("brandLogoSlot").innerHTML = `<img src="${escapeHtml(STORE_CONFIG.logoUrl)}" alt="${escapeHtml(STORE_CONFIG.storeName)}" referrerpolicy="no-referrer">`;
+      }
+      document.getElementById("heroTotalItems").textContent = PRODUCTS.length;
+      const doubtWa = buildWaLink("Olá! Estou no site da CK Collection e gostaria de tirar uma dúvida.");
+      document.getElementById("waFloatBtn").href = doubtWa;
+      document.getElementById("footerWaLink").href = doubtWa;
+      document.getElementById("footerWaLink").textContent = "Dúvidas no WhatsApp: " + STORE_CONFIG.whatsappDisplay;
+
+      const showcase = document.getElementById("heroShowcase");
+      const feat = [getProductById(3), getProductById(11)].filter(Boolean);
+      showcase.innerHTML = feat.map(p => `
+        <div class="hero-mini-card" data-open-id="${p.id}">
+          <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
+          <span>${escapeHtml(p.name)} • ${formatBRL(p.price)}</span>
+        </div>
+      `).join("");
+      showcase.querySelectorAll("[data-open-id]").forEach(el => {
+        el.addEventListener("click", () => openProductModal(Number(el.dataset.openId)));
+      });
+    }
+
+    function populateFilterOptions() {
+      const allSizes = new Set();
+      PRODUCTS.forEach(p => (p.sizes || []).forEach(s => allSizes.add(s)));
+      const alpha = ["PP", "P", "M", "G", "GG", "XG"];
+      Array.from(allSizes).sort((a, b) => {
+        const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
+        if (na && nb) return Number(a) - Number(b);
+        if (na) return -1;
+        if (nb) return 1;
+        return alpha.indexOf(a) - alpha.indexOf(b);
+      }).forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = "Tam. " + s;
+        document.getElementById("sizeFilter").appendChild(opt);
+      });
+
+      Array.from(new Set(PRODUCTS.map(p => p.brand).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "pt-BR"))
+        .forEach(b => {
+          const opt = document.createElement("option");
+          opt.value = b;
+          opt.textContent = b;
+          document.getElementById("brandFilter").appendChild(opt);
+        });
+
+      const footerCats = document.getElementById("footerCategories");
+      footerCats.innerHTML = CATEGORIES_ORDER.filter(c => c !== "Todos").map(c =>
+        `<li><button type="button" data-footer-cat="${escapeHtml(c)}">${escapeHtml(c)}</button></li>`
+      ).join("");
+      footerCats.querySelectorAll("[data-footer-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.footerCat;
+          state.visibleCount = 24;
+          renderCategories();
+          renderProducts();
+          document.getElementById("vitrine").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES_ORDER.map(cat => {
+        const count = cat === "Todos" ? PRODUCTS.length : PRODUCTS.filter(p => p.category === cat).length;
+        return `
+          <button type="button" class="cat-pill ${state.category === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}" role="tab" aria-selected="${state.category === cat}">
+            <span>${escapeHtml(cat)}</span>
+            <span class="count">${count}</span>
+          </button>
+        `;
+      }).join("");
+      container.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          state.visibleCount = 24;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      let list = PRODUCTS.filter(p => {
+        if (state.category !== "Todos" && p.category !== state.category) return false;
+        if (state.size !== "ALL" && !(p.sizes || []).includes(state.size)) return false;
+        if (state.brand !== "ALL" && p.brand !== state.brand) return false;
+        if (q) {
+          const colors = p.variants ? Object.keys(p.variants).join(" ") : "";
+          const hay = [p.name, p.category, p.brand, p.sku, p.description, (p.sizes || []).join(" "), colors]
+            .join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (state.sort === "name-asc") list.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+      return list;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const loadMoreWrap = document.getElementById("loadMoreWrap");
+      const filtered = getFilteredProducts();
+
+      document.getElementById("resultsCount").textContent = filtered.length === 1 ? "1 peça" : `${filtered.length} peças`;
+      const hasFilter = state.category !== "Todos" || state.size !== "ALL" || state.brand !== "ALL" || state.search.trim() !== "";
+      document.getElementById("resetFiltersBtn").classList.toggle("show", hasFilter);
+
+      if (filtered.length === 0) {
+        loadMoreWrap.innerHTML = "";
+        if (state.category === "Perfumaria" && !state.search && state.size === "ALL" && state.brand === "ALL") {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:2rem;">✨</div>
+              <h4>Perfumaria CK Collection em breve</h4>
+              <p>Estamos preparando nossa seleção exclusiva de fragrâncias. Em breve disponível para compra direta no site.</p>
+              <a href="${buildWaLink("Olá! Gostaria de saber quando chegam os produtos de Perfumaria da CK Collection.")}" target="_blank" rel="noopener" class="btn-gold">Tirar dúvida no WhatsApp</a>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:1.8rem;">🔎</div>
+              <h4>Nenhuma peça encontrada</h4>
+              <p>Tente ajustar o termo de busca, o tamanho ou limpar os filtros ativos.</p>
+              <button type="button" class="btn-outline" id="emptyResetBtn">Ver todas as ${PRODUCTS.length} peças</button>
+            </div>
+          `;
+          document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
+        }
+        return;
+      }
+
+      const slice = filtered.slice(0, state.visibleCount);
+      grid.innerHTML = slice.map(p => {
+        const isFav = state.favorites.includes(p.id);
+        const lowStock = p.stockBySize && Object.values(p.stockBySize).some(v => v <= 2);
+        const colorsList = p.variants ? Object.keys(p.variants) : [];
+        return `
+          <article class="product-card">
+            <div class="card-media" data-open-id="${p.id}">
+              <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="card-img" data-sku="${escapeHtml(p.sku)}">
+              <div class="card-badges">
+                ${p.brand ? `<span class="badge-chip gold">${escapeHtml(p.brand)}</span>` : `<span class="badge-chip">${escapeHtml(p.sku)}</span>`}
+                ${lowStock ? `<span class="badge-chip alert">Últimas un.</span>` : ""}
+              </div>
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav-id="${p.id}" aria-label="${isFav ? "Remover dos favoritos" : "Favoritar"}">
+                <svg viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              ${p.images.length > 1 ? `<span class="photo-count-badge">${p.images.length} fotos</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="card-eyebrow"><span>${escapeHtml(p.category)}</span><span>${escapeHtml(p.sku)}</span></div>
+              <h4 class="card-title" data-open-id="${p.id}">${escapeHtml(p.name)}</h4>
+              <div class="card-sizes">${(p.sizes || []).map(s => `<span class="size-mini">Tam ${escapeHtml(s)}</span>`).join("")}</div>
+              ${colorsList.length ? `<div class="color-hint">Cores: ${escapeHtml(colorsList.join(", "))}</div>` : ""}
+              <div class="card-pricing">
+                <div class="card-price">${formatBRL(p.price)}</div>
+                <div class="card-pix">${formatBRL(pixPrice(p.price))} no Pix (5% OFF)</div>
+                <div class="card-installment">ou até ${STORE_CONFIG.installmentsMax}x de ${formatBRL(p.price / STORE_CONFIG.installmentsMax)} s/ juros</div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-id="${p.id}">Ver &amp; Comprar</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-id]").forEach(el => {
+        el.addEventListener("click", () => openProductModal(Number(el.dataset.openId)));
+      });
+      grid.querySelectorAll("img.card-img").forEach(img => {
+        img.addEventListener("error", () => {
+          const fallback = document.createElement("div");
+          fallback.className = "img-fallback";
+          fallback.innerHTML = `CK<span>${escapeHtml(img.dataset.sku || "CK")} • Foto indisponível</span>`;
+          img.replaceWith(fallback);
+        }, { once: true });
+      });
+      grid.querySelectorAll("[data-fav-id]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          toggleFavorite(Number(btn.dataset.favId));
+        });
+      });
+
+      const remaining = filtered.length - slice.length;
+      if (remaining > 0) {
+        loadMoreWrap.innerHTML = `
+          <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Exibindo ${slice.length} de ${filtered.length} peças</div>
+          <div class="load-more-btns">
+            <button type="button" class="btn-outline" id="loadMoreBtn">Carregar mais (${Math.min(24, remaining)})</button>
+            <button type="button" class="btn-gold" id="showAllBtn">Ver todas (${filtered.length})</button>
+          </div>
+        `;
+        document.getElementById("loadMoreBtn").addEventListener("click", () => { state.visibleCount += 24; renderProducts(); });
+        document.getElementById("showAllBtn").addEventListener("click", () => { state.visibleCount = filtered.length; renderProducts(); });
+      } else {
+        loadMoreWrap.innerHTML = filtered.length > 12
+          ? `<div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Todas as ${filtered.length} peças estão sendo exibidas.</div>`
+          : "";
+      }
+    }
+
+    function resetFilters() {
+      state.category = "Todos"; state.size = "ALL"; state.brand = "ALL"; state.sort = "featured"; state.search = ""; state.visibleCount = 24;
+      document.getElementById("sizeFilter").value = "ALL";
+      document.getElementById("brandFilter").value = "ALL";
+      document.getElementById("sortSelect").value = "featured";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchClear").classList.remove("show");
+      renderCategories();
+      renderProducts();
+    }
+
+    // =========================================================================
+    // FAVORITES
+    // =========================================================================
+    function toggleFavorite(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) { state.favorites.splice(idx, 1); showToast("Removido dos favoritos"); }
+      else { state.favorites.push(id); showToast("Salvo nos favoritos ♥"); }
+      safeSet("ck_favs_v3", state.favorites);
+      updateCounts();
+      renderProducts();
+      renderFavoritesDrawer();
+    }
+
+    function renderFavoritesDrawer() {
+      const el = document.getElementById("favContent");
+      if (state.favorites.length === 0) {
+        el.innerHTML = `<div class="empty-state" style="padding:36px 16px;"><div style="font-size:1.8rem;">🤍</div><h4>Sua lista está vazia</h4><p>Toque no coração de qualquer peça para salvar aqui.</p></div>`;
+        return;
+      }
+      el.innerHTML = state.favorites.map(id => {
+        const p = getProductById(id);
+        if (!p) return "";
+        return `
+          <div class="cart-item">
+            <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
+            <div>
+              <div class="cart-item-title">${escapeHtml(p.name)}</div>
+              <div class="cart-item-meta">${escapeHtml(p.category)} • ${formatBRL(p.price)}</div>
+              <button type="button" class="btn-dark-sm" data-fav-open="${p.id}">Ver &amp; Escolher</button>
+            </div>
+            <div class="cart-item-side"><button type="button" class="cart-remove" data-fav-del="${p.id}">Remover</button></div>
+          </div>
+        `;
+      }).join("");
+      el.querySelectorAll("[data-fav-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("favDrawer").classList.remove("open");
+          openProductModal(Number(btn.dataset.favOpen));
+        });
+      });
+      el.querySelectorAll("[data-fav-del]").forEach(btn => {
+        btn.addEventListener("click", () => toggleFavorite(Number(btn.dataset.favDel)));
+      });
+    }
+
+    // =========================================================================
+    // PRODUCT DETAIL MODAL
+    // =========================================================================
+    function openProductModal(id) {
+      const p = getProductById(id);
+      if (!p) return;
+      state.activeProduct = p;
+      state.activeImgIndex = 0;
+      const colorKeys = p.variants ? Object.keys(p.variants) : [];
+      state.activeColor = colorKeys.length ? colorKeys[0] : null;
+      const avail = getAvailableSizesForColor(p, state.activeColor);
+      state.activeSize = avail[0] || "";
+
+      document.getElementById("pdSkuRow").innerHTML = `
+        <span>${escapeHtml(p.category)}</span>
+        ${p.brand ? `<span class="dot">•</span><span>${escapeHtml(p.brand)}</span>` : ""}
+        <span class="dot">•</span><span>Ref. ${escapeHtml(p.sku)}</span>
+      `;
+      document.getElementById("pdTitle").textContent = p.name;
+      document.getElementById("pdPrice").textContent = formatBRL(p.price);
+      document.getElementById("pdPix").textContent = `${formatBRL(pixPrice(p.price))} no Pix (5% OFF)`;
+      document.getElementById("pdInstallment").textContent = `ou até ${STORE_CONFIG.installmentsMax}x de ${formatBRL(p.price / STORE_CONFIG.installmentsMax)} sem juros no cartão`;
+      document.getElementById("pdDesc").textContent = p.description;
+      document.getElementById("pdImgBox").classList.remove("zoomed");
+      renderPdGallery();
+
+      const colorWrap = document.getElementById("pdColorWrap");
+      if (colorKeys.length) { colorWrap.style.display = "block"; renderPdColorChips(colorKeys); }
+      else { colorWrap.style.display = "none"; }
+
+      renderPdSizeChips();
+      updatePdWaDoubt();
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function renderPdGallery() {
+      const p = state.activeProduct;
+      const mainImg = document.getElementById("pdMainImg");
+      mainImg.src = p.images[state.activeImgIndex] || p.images[0];
+      mainImg.alt = p.name;
+      mainImg.style.transformOrigin = "center center";
+      const thumbs = document.getElementById("pdThumbs");
+      if (p.images.length > 1) {
+        thumbs.innerHTML = p.images.map((url, idx) => `
+          <button type="button" class="pd-thumb ${idx === state.activeImgIndex ? "active" : ""}" data-thumb-idx="${idx}">
+            <img src="${escapeHtml(url)}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
+            ${p.imageLabels && p.imageLabels[idx] ? `<span>${escapeHtml(p.imageLabels[idx])}</span>` : ""}
+          </button>
+        `).join("");
+        thumbs.querySelectorAll("[data-thumb-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeImgIndex = Number(btn.dataset.thumbIdx);
+            document.getElementById("pdImgBox").classList.remove("zoomed");
+            renderPdGallery();
+          });
+        });
+      } else {
+        thumbs.innerHTML = "";
+      }
+    }
+
+    function renderPdColorChips(colorKeys) {
+      const el = document.getElementById("pdColorChips");
+      el.innerHTML = colorKeys.map(c =>
+        `<button type="button" class="opt-chip ${c === state.activeColor ? "selected" : ""}" data-color="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join("");
+      el.querySelectorAll("[data-color]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeColor = btn.dataset.color;
+          const avail = getAvailableSizesForColor(state.activeProduct, state.activeColor);
+          if (!avail.includes(state.activeSize)) state.activeSize = avail[0] || "";
+          renderPdColorChips(colorKeys);
+          renderPdSizeChips();
+          updatePdWaDoubt();
+        });
+      });
+    }
+
+    function renderPdSizeChips() {
+      const p = state.activeProduct;
+      const avail = getAvailableSizesForColor(p, state.activeColor);
+      const el = document.getElementById("pdSizeChips");
+      el.innerHTML = avail.map(s =>
+        `<button type="button" class="opt-chip ${s === state.activeSize ? "selected" : ""}" data-size="${escapeHtml(s)}">${escapeHtml(s)}</button>`
+      ).join("");
+      el.querySelectorAll("[data-size]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSize = btn.dataset.size;
+          renderPdSizeChips();
+          updatePdWaDoubt();
+        });
+      });
+      const stockNote = document.getElementById("pdStockNote");
+      const stock = getSizeStock(p, state.activeSize);
+      if (stock < 99) {
+        stockNote.style.display = "block";
+        stockNote.textContent = stock === 1
+          ? `Atenção: apenas 1 unidade disponível no tamanho ${state.activeSize}.`
+          : `Estoque disponível no tamanho ${state.activeSize}: ${stock} unidades.`;
+      } else {
+        stockNote.style.display = "none";
+      }
+    }
+
+    function updatePdWaDoubt() {
+      const p = state.activeProduct;
+      const info = [
+        `*${p.name}* (Ref. ${p.sku})`,
+        state.activeColor ? `Cor: ${state.activeColor}` : "",
+        state.activeSize ? `Tamanho: ${state.activeSize}` : ""
+      ].filter(Boolean).join(" | ");
+      document.getElementById("pdWaBtn").href = buildWaLink(`Olá! Tenho uma dúvida sobre medidas/detalhes desta peça no site: ${info}`);
+    }
+
+    // =========================================================================
+    // SHOPPING BAG DRAWER (100% SITE FLOW — SEM CHECKOUT NO WHATSAPP)
+    // =========================================================================
+    function addToCart(product, color, size, goCheckout) {
+      const maxStock = getSizeStock(product, size);
+      const existing = state.cart.find(i => i.id === product.id && i.color === (color || "") && i.size === (size || ""));
+      if (existing) {
+        if (existing.qty >= maxStock) {
+          showToast(`Limite de estoque atingido (${maxStock} un.)`);
+          if (goCheckout) openCheckoutModal();
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: product.id, color: color || "", size: size || "", qty: 1 });
+      }
+      safeSet("ck_cart_v3", state.cart);
+      updateCounts();
+      // Se já tinha CEP calculado, recalcula o peso/frete em segundo plano
+      if (state.cep.replace(/\D/g, "").length === 8) {
+        fetchSuperfreteQuotes(state.cep, () => {
+          if (document.getElementById("cartDrawer").classList.contains("open")) renderCartDrawer();
+        });
+      }
+      if (goCheckout) {
+        openCheckoutModal();
+      } else {
+        showToast("Peça adicionada à sacola!");
+      }
+    }
+
+    function updateCartQty(idx, delta) {
+      const item = state.cart[idx];
+      if (!item) return;
+      const p = getProductById(item.id);
+      const maxStock = getSizeStock(p, item.size);
+      const next = item.qty + delta;
+      if (next <= 0) state.cart.splice(idx, 1);
+      else if (next > maxStock) { showToast(`Apenas ${maxStock} un. em estoque.`); return; }
+      else item.qty = next;
+      safeSet("ck_cart_v3", state.cart);
+      updateCounts();
+      renderCartDrawer();
+      if (state.cart.length > 0 && state.cep.replace(/\D/g, "").length === 8) {
+        fetchSuperfreteQuotes(state.cep, renderCartDrawer);
+      }
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById("cartDrawer").classList.add("open");
+    }
+
+    function renderShipOptionsHtml(options, selectedId) {
+      return options.map(o => `
+        <label class="ship-option ${selectedId === o.id ? "active" : ""}" data-pick-ship="${escapeHtml(o.id)}">
+          <div>
+            <strong>${escapeHtml(o.name)}</strong>
+            <small>${escapeHtml(o.company)} • ${escapeHtml(o.daysLabel)}</small>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            ${o.free && o.originalPrice > 0 ? `<span class="price-strike">${formatBRL(o.originalPrice)}</span><span class="free-tag">GRÁTIS</span>` : `<strong>${formatBRL(o.cost)}</strong>`}
+          </div>
+        </label>
+      `).join("");
+    }
+
+    function renderCartDrawer() {
+      const subtotal = getCartSubtotal();
+      const missing = Math.max(0, STORE_CONFIG.freeShippingThreshold - subtotal);
+      const pct = Math.min(100, (subtotal / STORE_CONFIG.freeShippingThreshold) * 100);
+      document.getElementById("freeShipBar").innerHTML = missing > 0
+        ? `Faltam <strong>${formatBRL(missing)}</strong> para ganhar <strong>Frete Grátis (PAC)</strong>!
+           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`
+        : `🎉 Você ganhou <strong>Frete Grátis econômico</strong> via SuperFrete!
+           <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>`;
+
+      const content = document.getElementById("cartContent");
+      const footer = document.getElementById("cartFooter");
+
+      if (state.cart.length === 0) {
+        content.innerHTML = `
+          <div class="empty-state" style="padding:36px 16px;">
+            <div style="font-size:2rem;">🛍️</div>
+            <h4>Sua sacola está vazia</h4>
+            <p>Escolha suas peças e finalize o pagamento direto aqui no site via Pix ou Cartão.</p>
+            <button type="button" class="btn-gold" id="emptyCartBrowseBtn">Explorar Vitrine</button>
+          </div>
+        `;
+        document.getElementById("emptyCartBrowseBtn").addEventListener("click", () => {
+          document.getElementById("cartDrawer").classList.remove("open");
+          document.getElementById("vitrine").scrollIntoView({ behavior: "smooth" });
+        });
+        footer.innerHTML = "";
+        return;
+      }
+
+      const itemsHtml = state.cart.map((item, idx) => {
+        const p = getProductById(item.id);
+        if (!p) return "";
+        const meta = [p.sku, item.color ? "Cor: " + item.color : "", item.size ? "Tam " + item.size : ""].filter(Boolean).join(" • ");
+        return `
+          <div class="cart-item">
+            <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
+            <div>
+              <div class="cart-item-title">${escapeHtml(p.name)}</div>
+              <div class="cart-item-meta">${escapeHtml(meta)}</div>
+              <div class="qty-control">
+                <button type="button" data-qty="${idx}" data-delta="-1">−</button>
+                <span>${item.qty}</span>
+                <button type="button" data-qty="${idx}" data-delta="1">+</button>
+              </div>
+            </div>
+            <div class="cart-item-side">
+              <div class="cart-item-price">${formatBRL(p.price * item.qty)}</div>
+              <button type="button" class="cart-remove" data-del="${idx}">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const shipBoxHtml = `
+        <div class="drawer-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-size:0.8rem;">Frete Real (SuperFrete)</strong>
+            <span class="sf-badge">Origem 89182-000</span>
+          </div>
+          <div class="inline-form">
+            <input type="text" id="cepInput" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP (00000-000)" value="${escapeHtml(state.cep)}">
+            <button type="button" class="btn-dark-sm" id="calcCepBtn" ${state.shippingLoading ? "disabled" : ""}>${state.shippingLoading ? "..." : "Calcular"}</button>
+          </div>
+          ${state.cepAddressText ? `<div style="font-size:0.72rem;color:var(--green);font-weight:700;">Destino: ${escapeHtml(state.cepAddressText)}</div>` : ""}
+          ${state.shippingWarning ? `<div class="warn-box">${escapeHtml(state.shippingWarning)}</div>` : ""}
+          ${state.shippingError ? `<div class="err-box">${escapeHtml(state.shippingError)}</div>` : ""}
+          ${state.shippingOptions.length ? renderShipOptionsHtml(state.shippingOptions, state.selectedShipId) : (!state.shippingLoading && !state.shippingError ? `<div style="font-size:0.72rem;color:var(--text-muted);">Informe seu CEP para consultar PAC, SEDEX, Mini Envios e Jadlog.</div>` : "")}
+        </div>
+      `;
+
+      const couponBoxHtml = `
+        <div class="drawer-box">
+          <strong style="font-size:0.8rem;">Cupom de Desconto</strong>
+          <div class="inline-form">
+            <input type="text" id="couponInput" placeholder="Ex: CK10" value="${escapeHtml(state.couponApplied)}" style="text-transform:uppercase;">
+            <button type="button" class="btn-dark-sm" id="applyCouponBtn">${state.couponApplied ? "Remover" : "Aplicar"}</button>
+          </div>
+          ${state.couponApplied ? `<div style="font-size:0.72rem;color:var(--green);font-weight:700;">Cupom ${escapeHtml(state.couponApplied)} aplicado (10% OFF)!</div>` : ""}
+        </div>
+      `;
+
+      content.innerHTML = itemsHtml + shipBoxHtml + couponBoxHtml;
+
+      const tCard = computeClientTotals("card");
+      const tPix = computeClientTotals("pix");
+
+      footer.innerHTML = `
+        <div class="sum-row"><span>Subtotal</span><span>${formatBRL(tCard.subtotal)}</span></div>
+        ${tCard.couponDiscount > 0 ? `<div class="sum-row discount"><span>Cupom ${escapeHtml(state.couponApplied)}</span><span>−${formatBRL(tCard.couponDiscount)}</span></div>` : ""}
+        <div class="sum-row"><span>Frete (${tCard.ship ? escapeHtml(tCard.ship.name) : "a calcular"})</span><span>${tCard.ship ? (tCard.shipCost === 0 ? "GRÁTIS" : formatBRL(tCard.shipCost)) : "—"}</span></div>
+        <div class="sum-row total"><span>Total no Cartão</span><span>${formatBRL(tCard.total)}</span></div>
+        <div class="sum-row discount" style="font-size:0.84rem;"><span>No Pix (5% OFF extra)</span><span>${formatBRL(tPix.total)}</span></div>
+        <button type="button" class="btn-gold" id="goCheckoutBtn">Finalizar Compra no Site →</button>
+        <div class="checkout-note">🔒 Pagamento processado dentro do site via Mercado Pago Transparente.</div>
+      `;
+
+      // Events
+      content.querySelectorAll("[data-qty]").forEach(btn => {
+        btn.addEventListener("click", () => updateCartQty(Number(btn.dataset.qty), Number(btn.dataset.delta)));
+      });
+      content.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cart.splice(Number(btn.dataset.del), 1);
+          safeSet("ck_cart_v3", state.cart);
+          updateCounts();
+          renderCartDrawer();
+        });
+      });
+      const cepInput = document.getElementById("cepInput");
+      if (cepInput) {
+        cepInput.addEventListener("input", () => {
+          cepInput.value = maskCep(cepInput.value);
+          state.cep = cepInput.value;
+        });
+        cepInput.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); fetchSuperfreteQuotes(state.cep, renderCartDrawer); }
+        });
+        document.getElementById("calcCepBtn").addEventListener("click", () => fetchSuperfreteQuotes(state.cep, renderCartDrawer));
+      }
+      content.querySelectorAll("[data-pick-ship]").forEach(lbl => {
+        lbl.addEventListener("click", () => {
+          state.selectedShipId = lbl.dataset.pickShip;
+          renderCartDrawer();
+        });
+      });
+      const couponInp = document.getElementById("couponInput");
+      if (couponInp) {
+        couponInp.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); document.getElementById("applyCouponBtn").click(); }
+        });
+      }
+      document.getElementById("applyCouponBtn").addEventListener("click", () => {
+        if (state.couponApplied) {
+          state.couponApplied = "";
+          safeSet("ck_coupon_v3", "");
+          showToast("Cupom removido");
+          renderCartDrawer();
+          return;
+        }
+        const code = document.getElementById("couponInput").value.trim().toUpperCase();
+        if (code === STORE_CONFIG.couponCode) {
+          state.couponApplied = code;
+          safeSet("ck_coupon_v3", code);
+          showToast("Cupom CK10 aplicado (10% OFF)!");
+          renderCartDrawer();
+        } else {
+          showToast("Cupom inválido. Use CK10.");
+        }
+      });
+      document.getElementById("goCheckoutBtn").addEventListener("click", () => {
+        document.getElementById("cartDrawer").classList.remove("open");
+        openCheckoutModal();
+      });
+    }
+
+    // =========================================================================
+    // CHECKOUT TRANSPARENTE (3 ETAPAS — SUPERFRETE + MERCADO PAGO)
+    // =========================================================================
+    function stopPixPolling() {
+      if (state.pixPollTimer) {
+        clearInterval(state.pixPollTimer);
+        state.pixPollTimer = null;
+      }
+    }
+    async function unmountCardBrick() {
+      if (state.cardBrickController) {
+        try { await state.cardBrickController.unmount(); } catch (e) {}
+        state.cardBrickController = null;
+      }
+    }
+    function closeCheckoutModal() {
+      stopPixPolling();
+      unmountCardBrick();
+      document.getElementById("checkoutModal").classList.remove("open");
+    }
+
+    function openCheckoutModal() {
+      if (state.cart.length === 0) {
+        showToast("Adicione pelo menos 1 peça antes de finalizar.");
+        return;
+      }
+      stopPixPolling();
+      unmountCardBrick();
+      state.ckStep = 1;
+      state.ckError = "";
+      state.pixData = null;
+      state.confirmedOrder = null;
+      document.getElementById("checkoutModal").classList.add("open");
+      renderCheckoutStep();
+    }
+
+    function updateStepperUI() {
+      document.querySelectorAll("#ckStepper .ck-step").forEach(el => {
+        const s = Number(el.dataset.step);
+        el.classList.toggle("active", s === state.ckStep);
+        el.classList.toggle("done", s < state.ckStep);
+      });
+    }
+
+    function renderCheckoutStep() {
+      updateStepperUI();
+      if (state.ckStep === 1) renderCheckoutStep1();
+      else if (state.ckStep === 2) renderCheckoutStep2();
+      else renderCheckoutStep3();
+    }
+
+    // --- STEP 1: DADOS & ENTREGA (SUPERFRETE) ---
+    function renderCheckoutStep1() {
+      const c = state.ckCustomer;
+      const body = document.getElementById("ckBody");
+      body.innerHTML = `
+        ${state.ckError ? `<div class="err-box">${escapeHtml(state.ckError)}</div>` : ""}
+        <div class="ck-panel">
+          <h4>1. Seus Dados</h4>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="ckName">Nome Completo *</label>
+              <input id="ckName" type="text" autocomplete="name" placeholder="Ex: Maria Silva" value="${escapeHtml(c.name)}">
+            </div>
+            <div class="field">
+              <label for="ckEmail">E-mail (comprovante e rastreio) *</label>
+              <input id="ckEmail" type="email" autocomplete="email" placeholder="voce@email.com" value="${escapeHtml(c.email)}">
+            </div>
+            <div class="field">
+              <label for="ckCpf">CPF *</label>
+              <input id="ckCpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" value="${escapeHtml(c.cpf)}">
+            </div>
+            <div class="field">
+              <label for="ckPhone">WhatsApp / Telefone *</label>
+              <input id="ckPhone" type="tel" inputmode="tel" maxlength="15" placeholder="(47) 99999-9999" value="${escapeHtml(c.phone)}">
+            </div>
+          </div>
+        </div>
+
+        <div class="ck-panel">
+          <h4><span>2. Endereço &amp; Frete SuperFrete</span><span class="sf-badge">Origem 89182-000</span></h4>
+          <div class="inline-form">
+            <input id="ckCep" type="text" inputmode="numeric" maxlength="9" placeholder="CEP (00000-000)" value="${escapeHtml(state.cep)}">
+            <button type="button" class="btn-dark-sm" id="ckCalcCepBtn" ${state.shippingLoading ? "disabled" : ""}>${state.shippingLoading ? "Calculando..." : "Buscar CEP & Frete"}</button>
+          </div>
+          ${state.shippingWarning ? `<div class="warn-box">${escapeHtml(state.shippingWarning)}</div>` : ""}
+          ${state.shippingError ? `<div class="err-box">${escapeHtml(state.shippingError)}</div>` : ""}
+          ${state.shippingOptions.length ? `
+            <div style="display:grid;gap:7px;">
+              <span class="selector-label" style="margin:2px 0 0;">Escolha a transportadora</span>
+              ${renderShipOptionsHtml(state.shippingOptions, state.selectedShipId)}
+            </div>
+          ` : `<div style="font-size:0.76rem;color:var(--text-muted);">Digite seu CEP e clique em <strong>Buscar CEP &amp; Frete</strong> para preencher o endereço e ver os envios disponíveis.</div>`}
+
+          <div class="form-grid cols-3" style="margin-top:4px;">
+            <div class="field">
+              <label for="ckStreet">Rua / Avenida *</label>
+              <input id="ckStreet" type="text" autocomplete="street-address" placeholder="Rua..." value="${escapeHtml(c.street)}">
+            </div>
+            <div class="field">
+              <label for="ckNumber">Número *</label>
+              <input id="ckNumber" type="text" placeholder="123" value="${escapeHtml(c.number)}">
+            </div>
+            <div class="field">
+              <label for="ckComplement">Complemento</label>
+              <input id="ckComplement" type="text" placeholder="Apto / Casa" value="${escapeHtml(c.complement)}">
+            </div>
+          </div>
+
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="ckDistrict">Bairro *</label>
+              <input id="ckDistrict" type="text" placeholder="Centro" value="${escapeHtml(c.district)}">
+            </div>
+            <div class="field">
+              <label for="ckCity">Cidade *</label>
+              <input id="ckCity" type="text" placeholder="Cidade" value="${escapeHtml(c.city)}">
+            </div>
+            <div class="field">
+              <label for="ckState">UF *</label>
+              <input id="ckState" type="text" maxlength="2" placeholder="SC" style="text-transform:uppercase;" value="${escapeHtml(c.state)}">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-gold" id="ckNextStepBtn" style="width:100%;">Continuar para Pagamento Seguro →</button>
+      `;
+
+      // Bind live state capture
+      const syncCustomer = () => {
+        state.ckCustomer.name = document.getElementById("ckName").value;
+        state.ckCustomer.email = document.getElementById("ckEmail").value;
+        state.ckCustomer.cpf = document.getElementById("ckCpf").value;
+        state.ckCustomer.phone = document.getElementById("ckPhone").value;
+        state.ckCustomer.street = document.getElementById("ckStreet").value;
+        state.ckCustomer.number = document.getElementById("ckNumber").value;
+        state.ckCustomer.complement = document.getElementById("ckComplement").value;
+        state.ckCustomer.district = document.getElementById("ckDistrict").value;
+        state.ckCustomer.city = document.getElementById("ckCity").value;
+        state.ckCustomer.state = document.getElementById("ckState").value.toUpperCase();
+      };
+
+      document.getElementById("ckCpf").addEventListener("input", e => { e.target.value = maskCpf(e.target.value); syncCustomer(); });
+      document.getElementById("ckPhone").addEventListener("input", e => { e.target.value = maskPhone(e.target.value); syncCustomer(); });
+      ["ckName", "ckEmail", "ckStreet", "ckNumber", "ckComplement", "ckDistrict", "ckCity", "ckState"].forEach(id => {
+        document.getElementById(id).addEventListener("input", syncCustomer);
+      });
+
+      const ckCep = document.getElementById("ckCep");
+      ckCep.addEventListener("input", () => {
+        ckCep.value = maskCep(ckCep.value);
+        state.cep = ckCep.value;
+      });
+      ckCep.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); syncCustomer(); fetchSuperfreteQuotes(state.cep, renderCheckoutStep1); }
+      });
+      document.getElementById("ckCalcCepBtn").addEventListener("click", () => {
+        syncCustomer();
+        fetchSuperfreteQuotes(state.cep, renderCheckoutStep1);
+      });
+
+      body.querySelectorAll("[data-pick-ship]").forEach(lbl => {
+        lbl.addEventListener("click", () => {
+          syncCustomer();
+          state.selectedShipId = lbl.dataset.pickShip;
+          renderCheckoutStep1();
+        });
+      });
+
+      document.getElementById("ckNextStepBtn").addEventListener("click", () => {
+        syncCustomer();
+        const cc = state.ckCustomer;
+        if (cc.name.trim().length < 3) { state.ckError = "Informe seu nome completo."; renderCheckoutStep1(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cc.email.trim())) { state.ckError = "Informe um e-mail válido para receber o comprovante."; renderCheckoutStep1(); return; }
+        if (!isValidCpf(cc.cpf)) { state.ckError = "CPF inválido. Confira os 11 dígitos."; renderCheckoutStep1(); return; }
+        if (cc.phone.replace(/\D/g, "").length < 10) { state.ckError = "Informe um telefone/WhatsApp com DDD."; renderCheckoutStep1(); return; }
+        if (state.cep.replace(/\D/g, "").length !== 8 || state.shippingOptions.length === 0) {
+          state.ckError = "Informe seu CEP e clique em 'Buscar CEP & Frete' para selecionar a entrega SuperFrete.";
+          renderCheckoutStep1();
+          return;
+        }
+        if (!cc.street.trim() || !cc.number.trim() || !cc.district.trim() || !cc.city.trim() || cc.state.trim().length !== 2) {
+          state.ckError = "Preencha rua, número, bairro, cidade e UF para a etiqueta de envio.";
+          renderCheckoutStep1();
+          return;
+        }
+        state.ckError = "";
+        state.ckStep = 2;
+        renderCheckoutStep();
+      });
+    }
+
+    // --- STEP 2: PAGAMENTO NO SITE (PIX QR CODE + CARTÃO MERCADO PAGO) ---
+    function renderCheckoutStep2() {
+      stopPixPolling();
+      unmountCardBrick();
+      const t = computeClientTotals(state.ckPayMethod);
+      const tPix = computeClientTotals("pix");
+      const tCard = computeClientTotals("card");
+      const body = document.getElementById("ckBody");
+
+      body.innerHTML = `
+        <div class="ck-panel" style="background:var(--cream);">
+          <h4><span>Resumo do Pedido (${getCartItemCount()} ${getCartItemCount() === 1 ? "peça" : "peças"})</span>
+              <button type="button" id="ckBackStep1" style="font-size:0.75rem;color:var(--gold-dark);text-decoration:underline;font-weight:700;">← Editar entrega</button></h4>
+          <div style="font-size:0.76rem;color:var(--text-muted);">
+            Entrega para <strong>${escapeHtml(state.ckCustomer.name)}</strong> • ${escapeHtml(state.ckCustomer.street)}, ${escapeHtml(state.ckCustomer.number)} — ${escapeHtml(state.ckCustomer.city)}/${escapeHtml(state.ckCustomer.state)} (${escapeHtml(state.cep)})
+          </div>
+          <div class="sum-row"><span>Subtotal</span><span>${formatBRL(t.subtotal)}</span></div>
+          ${t.couponDiscount > 0 ? `<div class="sum-row discount"><span>Cupom ${escapeHtml(state.couponApplied)}</span><span>−${formatBRL(t.couponDiscount)}</span></div>` : ""}
+          ${t.pixDiscount > 0 ? `<div class="sum-row discount"><span>Desconto Pix (5% OFF)</span><span>−${formatBRL(t.pixDiscount)}</span></div>` : ""}
+          <div class="sum-row"><span>Frete SuperFrete (${escapeHtml(t.ship ? t.ship.name : "")})</span><span>${t.shipCost === 0 ? "GRÁTIS" : formatBRL(t.shipCost)}</span></div>
+          <div class="sum-row total"><span>Total a Pagar</span><span>${formatBRL(t.total)}</span></div>
+        </div>
+
+        ${state.ckError ? `<div class="err-box">${escapeHtml(state.ckError)}</div>` : ""}
+
+        <div class="ck-panel">
+          <h4>Escolha como pagar (sem sair do site)</h4>
+          <div class="pay-tabs">
+            <button type="button" class="pay-tab-btn pix-tab ${state.ckPayMethod === "pix" ? "active" : ""}" data-ck-pay="pix">
+              <strong>⚡ Pix (5% OFF)</strong>
+              <small>${formatBRL(tPix.total)} • Aprovação imediata</small>
+            </button>
+            <button type="button" class="pay-tab-btn ${state.ckPayMethod === "card" ? "active" : ""}" data-ck-pay="card">
+              <strong>💳 Cartão de Crédito</strong>
+              <small>${formatBRL(tCard.total)} • até ${STORE_CONFIG.installmentsMax}x s/ juros</small>
+            </button>
+          </div>
+
+          <div id="ckPayArea"></div>
+        </div>
+      `;
+
+      document.getElementById("ckBackStep1").addEventListener("click", () => {
+        state.ckError = "";
+        state.pixData = null;
+        state.ckStep = 1;
+        renderCheckoutStep();
+      });
+
+      body.querySelectorAll("[data-ck-pay]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.ckPay;
+          if (next === state.ckPayMethod) return;
+          state.ckPayMethod = next;
+          state.ckError = "";
+          state.pixData = null;
+          renderCheckoutStep2();
+        });
+      });
+
+      if (state.ckPayMethod === "pix") renderPixArea(tPix);
+      else renderCardArea(tCard);
+    }
+
+    function buildCheckoutRequestPayload(method, cardData) {
+      const ship = getSelectedShip();
+      return {
+        method,
+        coupon: state.couponApplied,
+        items: state.cart.map(i => ({ id: i.id, qty: i.qty, size: i.size, color: i.color })),
+        shipping: ship ? { id: ship.id, serviceId: ship.serviceId, name: ship.name, cost: ship.cost } : null,
+        customer: {
+          name: state.ckCustomer.name.trim(),
+          email: state.ckCustomer.email.trim(),
+          cpf: state.ckCustomer.cpf.replace(/\D/g, ""),
+          phone: state.ckCustomer.phone.replace(/\D/g, "")
+        },
+        address: {
+          cep: state.cep.replace(/\D/g, ""),
+          street: state.ckCustomer.street.trim(),
+          number: state.ckCustomer.number.trim(),
+          complement: state.ckCustomer.complement.trim(),
+          district: state.ckCustomer.district.trim(),
+          city: state.ckCustomer.city.trim(),
+          state: state.ckCustomer.state.trim().toUpperCase()
+        },
+        cardData: cardData || undefined
+      };
+    }
+
+    function renderPixArea(tPix) {
+      const area = document.getElementById("ckPayArea");
+      if (!state.pixData) {
+        area.innerHTML = `
+          <div class="pix-card">
+            <p style="margin:0;font-size:0.83rem;color:var(--text-muted);">
+              Clique abaixo para gerar o <strong>QR Code Pix oficial do Mercado Pago</strong> no valor de <strong style="color:var(--green);">${formatBRL(tPix.total)}</strong>. Assim que você pagar no app do seu banco, a confirmação aparece automaticamente nesta tela.
+            </p>
+            <button type="button" class="btn-gold" id="generatePixBtn" ${state.ckBusy ? "disabled" : ""}>
+              ${state.ckBusy ? "Gerando QR Code Pix..." : `Gerar QR Code Pix — ${formatBRL(tPix.total)}`}
+            </button>
+          </div>
+        `;
+        document.getElementById("generatePixBtn").addEventListener("click", handleGeneratePix);
+        return;
+      }
+
+      const px = state.pixData;
+      area.innerHTML = `
+        <div class="pix-card">
+          <div class="pix-status-pill"><span class="pulse-dot"></span>Aguardando confirmação automática do pagamento...</div>
+          ${px.qrCodeBase64 ? `
+            <div class="pix-qr-wrap">
+              <img src="data:image/png;base64,${escapeHtml(px.qrCodeBase64)}" alt="QR Code Pix Mercado Pago">
+            </div>
+          ` : ""}
+          <div style="font-size:0.76rem;color:var(--text-muted);">
+            Pedido <strong>${escapeHtml(px.orderCode)}</strong> • Valor: <strong>${formatBRL(px.totals ? px.totals.total : tPix.total)}</strong>
+          </div>
+          <div class="pix-code-box">
+            <input type="text" id="pixCopyInput" readonly value="${escapeHtml(px.qrCode)}">
+            <button type="button" class="btn-dark-sm" id="copyPixCodeBtn">Copiar Pix</button>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" id="checkPixNowBtn">Já paguei, verificar agora</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("copyPixCodeBtn").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(px.qrCode); } catch (e) {
+          const inp = document.getElementById("pixCopyInput");
+          inp.select();
+          document.execCommand("copy");
+        }
+        showToast("Código Pix Copia e Cola copiado!");
+      });
+      document.getElementById("checkPixNowBtn").addEventListener("click", () => pollPixStatus(true));
+
+      stopPixPolling();
+      state.pixPollTimer = setInterval(() => pollPixStatus(false), 4500);
+    }
+
+    async function handleGeneratePix() {
+      state.ckBusy = true;
+      state.ckError = "";
+      renderPixArea(computeClientTotals("pix"));
+      try {
+        const res = await fetch(`${STORE_CONFIG.apiBase}/pagamento`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildCheckoutRequestPayload("pix"))
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Não foi possível gerar o Pix.");
+        state.pixData = data;
+        renderCheckoutStep2();
+      } catch (err) {
+        state.ckError = err.message === "Failed to fetch"
+          ? "Publique o projeto no Netlify e configure MP_ACCESS_TOKEN para gerar o Pix real."
+          : err.message;
+        renderCheckoutStep2();
+      } finally {
+        state.ckBusy = false;
+      }
+    }
+
+    async function pollPixStatus(manual) {
+      if (!state.pixData || !state.pixData.paymentId) return;
+      try {
+        const res = await fetch(`${STORE_CONFIG.apiBase}/status?id=${encodeURIComponent(state.pixData.paymentId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.approved) {
+          stopPixPolling();
+          let label = null;
+          try {
+            const lbRes = await fetch(`${STORE_CONFIG.apiBase}/etiqueta`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId: state.pixData.paymentId })
+            });
+            if (lbRes.ok) label = await lbRes.json();
+          } catch (e) {}
+          finalizeOrderSuccess({
+            orderCode: state.pixData.orderCode,
+            paymentId: state.pixData.paymentId,
+            method: "Pix (5% OFF)",
+            status: "approved",
+            totals: state.pixData.totals,
+            shipping: state.pixData.shipping,
+            label
+          });
+        } else if (manual) {
+          showToast("Pagamento ainda aguardando compensação. Tente novamente em alguns segundos.");
+        }
+      } catch (e) {
+        if (manual) showToast("Erro ao verificar status. Tente novamente.");
+      }
+    }
+
+    async function renderCardArea(tCard) {
+      const area = document.getElementById("ckPayArea");
+      if (!state.serverConfig.mpPublicKey) {
+        area.innerHTML = `
+          <div class="warn-box">
+            <strong>Cartão de Crédito (Mercado Pago Transparente):</strong> assim que você publicar no Netlify e cadastrar <code>MP_PUBLIC_KEY</code> e <code>MP_ACCESS_TOKEN</code> nas variáveis de ambiente, o formulário seguro de cartão em até ${STORE_CONFIG.installmentsMax}x sem juros será carregado automaticamente aqui dentro.
+          </div>
+        `;
+        return;
+      }
+      if (typeof window.MercadoPago !== "function") {
+        area.innerHTML = `<div class="err-box">Carregando SDK seguro do Mercado Pago... Feche e abra novamente ou recarregue a página.</div>`;
+        return;
+      }
+
+      area.innerHTML = `<div id="cardPaymentBrick_container"></div>`;
+
+      try {
+        const mp = new window.MercadoPago(state.serverConfig.mpPublicKey, { locale: "pt-BR" });
+        const bricksBuilder = mp.bricks();
+        state.cardBrickController = await bricksBuilder.create("cardPayment", "cardPaymentBrick_container", {
+          initialization: {
+            amount: tCard.total,
+            payer: {
+              email: state.ckCustomer.email.trim(),
+              identification: {
+                type: "CPF",
+                number: state.ckCustomer.cpf.replace(/\D/g, "")
+              }
+            }
+          },
+          customization: {
+            paymentMethods: {
+              maxInstallments: STORE_CONFIG.installmentsMax
+            },
+            visual: {
+              style: {
+                theme: "default",
+                customVariables: {
+                  baseColor: "#C49A4B",
+                  textPrimaryColor: "#171513",
+                  formBackgroundColor: "#FFFDF9",
+                  borderRadiusMedium: "12px"
+                }
+              }
+            }
+          },
+          callbacks: {
+            onReady: () => {},
+            onSubmit: (cardFormData) => {
+              return new Promise(async (resolve, reject) => {
+                try {
+                  const res = await fetch(`${STORE_CONFIG.apiBase}/pagamento`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(buildCheckoutRequestPayload("card", cardFormData))
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) {
+                    state.ckError = data.error || "Não foi possível processar o cartão.";
+                    showToast(state.ckError);
+                    reject();
+                    return;
+                  }
+                  if (data.status === "approved" || data.status === "in_process" || data.status === "pending") {
+                    resolve();
+                    finalizeOrderSuccess({
+                      orderCode: data.orderCode,
+                      paymentId: data.paymentId,
+                      method: `Cartão de Crédito (${cardFormData.installments || 1}x)`,
+                      status: data.status,
+                      statusMessage: data.message,
+                      totals: data.totals,
+                      shipping: data.shipping,
+                      label: data.label
+                    });
+                  } else {
+                    state.ckError = data.message || "Cartão recusado. Tente outro cartão ou pague via Pix.";
+                    showToast(state.ckError);
+                    reject();
+                    renderCheckoutStep2();
+                  }
+                } catch (err) {
+                  state.ckError = "Erro de conexão ao processar pagamento. Tente novamente.";
+                  showToast(state.ckError);
+                  reject();
+                }
+              });
+            },
+            onError: (err) => {
+              console.error("Mercado Pago Brick error:", err);
+            }
+          }
+        });
+      } catch (err) {
+        area.innerHTML = `<div class="err-box">Não foi possível inicializar o formulário de cartão do Mercado Pago. Verifique a MP_PUBLIC_KEY no Netlify.</div>`;
+      }
+    }
+
+    function finalizeOrderSuccess(orderInfo) {
+      const purchasedItems = state.cart.map(item => {
+        const p = getProductById(item.id);
+        return {
+          sku: p ? p.sku : "",
+          name: p ? p.name : "",
+          qty: item.qty,
+          size: item.size,
+          color: item.color,
+          price: p ? p.price * item.qty : 0
+        };
+      });
+      state.confirmedOrder = {
+        ...orderInfo,
+        customer: { ...state.ckCustomer, cep: state.cep },
+        items: purchasedItems
+      };
+      // Limpa a sacola após confirmação
+      state.cart = [];
+      safeSet("ck_cart_v3", []);
+      updateCounts();
+      state.ckStep = 3;
+      renderCheckoutStep();
+    }
+
+    // --- STEP 3: PEDIDO CONFIRMADO ---
+    function renderCheckoutStep3() {
+      stopPixPolling();
+      unmountCardBrick();
+      const ord = state.confirmedOrder;
+      const body = document.getElementById("ckBody");
+      if (!ord) return;
+
+      const isPending = ord.status !== "approved";
+      const supportWa = buildWaLink(`Olá! Tenho uma dúvida sobre meu pedido ${ord.orderCode} (Pagamento #${ord.paymentId}).`);
+
+      body.innerHTML = `
+        <div class="success-hero">
+          <div class="success-check">${isPending ? "⏳" : "✓"}</div>
+          <h4>${isPending ? "Pedido em Análise!" : "Pedido Confirmado!"}</h4>
+          <span class="order-pill">Pedido ${escapeHtml(ord.orderCode)}</span>
+          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">
+            ${isPending ? escapeHtml(ord.statusMessage || "Seu pagamento está em análise pelo Mercado Pago. Você receberá a confirmação no e-mail informado.") : "Pagamento aprovado com sucesso! Já recebemos seu pedido e vamos preparar seu pacote com todo carinho."}
+          </p>
+        </div>
+
+        <div class="ck-panel">
+          <h4>Detalhes da Compra</h4>
+          <div class="sum-row"><span>ID Pagamento (Mercado Pago)</span><strong>#${escapeHtml(ord.paymentId)}</strong></div>
+          <div class="sum-row"><span>Forma de Pagamento</span><strong>${escapeHtml(ord.method)}</strong></div>
+          <div class="sum-row"><span>Envio (SuperFrete)</span><strong>${escapeHtml(ord.shipping ? ord.shipping.name : "SuperFrete")} (${escapeHtml(ord.shipping ? ord.shipping.daysLabel : "")})</strong></div>
+          <div class="sum-row"><span>Destinatário</span><strong>${escapeHtml(ord.customer.name)}</strong></div>
+          <div class="sum-row"><span>Endereço</span><span>${escapeHtml(ord.customer.street)}, ${escapeHtml(ord.customer.number)} — ${escapeHtml(ord.customer.city)}/${escapeHtml(ord.customer.state)} (${escapeHtml(ord.customer.cep)})</span></div>
+          ${ord.label && ord.label.created ? `<div class="sum-row discount"><span>Etiqueta SuperFrete</span><span>Pré-postagem registrada ✓</span></div>` : ""}
+          <div style="border-top:1px dashed var(--sand);padding-top:8px;display:grid;gap:4px;">
+            ${ord.items.map(it => `
+              <div class="sum-row">
+                <span>${it.qty}x ${escapeHtml(it.name)} (${escapeHtml(it.sku)}${it.color ? " • " + escapeHtml(it.color) : ""}${it.size ? " • Tam " + escapeHtml(it.size) : ""})</span>
+                <strong>${formatBRL(it.price)}</strong>
+              </div>
+            `).join("")}
+          </div>
+          <div class="sum-row total"><span>Total Pago</span><span>${formatBRL(ord.totals ? ord.totals.total : 0)}</span></div>
+        </div>
+
+        <div style="display:grid;gap:9px;">
+          <button type="button" class="btn-gold" id="ckDoneBtn">Continuar Navegando na Loja</button>
+          <a href="${supportWa}" target="_blank" rel="noopener" class="btn-wa-soft">💬 Precisa de ajuda com o pedido? Suporte WhatsApp</a>
+        </div>
+      `;
+
+      document.getElementById("ckDoneBtn").addEventListener("click", closeCheckoutModal);
+    }
+
+    function updateCounts() {
+      document.getElementById("favCount").textContent = state.favorites.length;
+      document.getElementById("cartCount").textContent = getCartItemCount();
+    }
+
+    // =========================================================================
+    // INFO MODALS
+    // =========================================================================
+    function openShippingModal() {
+      document.getElementById("infoModalTitle").textContent = "Envios SuperFrete & Rastreamento";
+      document.getElementById("infoModalBody").innerHTML = `
+        <div class="info-card">
+          <h4>🚚 Frete Real Integrado (SuperFrete)</h4>
+          <p>Todos os pedidos saem de Santa Catarina (CEP <strong>89182-000</strong>) via <strong>Correios (PAC, SEDEX, Mini Envios)</strong> ou <strong>Jadlog</strong>. Compras acima de <strong>R$ 299</strong> ganham Frete Grátis econômico automaticamente na sacola.</p>
+        </div>
+        <div class="info-card">
+          <h4>💳 Pagamento 100% no Site</h4>
+          <p>Finalize sua compra sem precisar chamar no WhatsApp: pague com <strong>Pix (5% OFF e QR Code instantâneo)</strong> ou <strong>Cartão de Crédito em até 3x sem juros</strong> pelo Mercado Pago Checkout Transparente.</p>
+        </div>
+        <div class="info-card">
+          <h4>📦 Rastrear meu Pedido</h4>
+          <p>Assim que seu pacote for postado, você recebe o código de rastreio e pode acompanhar abaixo:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <a href="https://rastreamento.correios.com.br/" target="_blank" rel="noopener" class="btn-dark-sm">Correios</a>
+            <a href="https://superfrete.com/rastreamento" target="_blank" rel="noopener" class="btn-dark-sm">Rastrear SuperFrete</a>
+          </div>
+        </div>
+        <button type="button" class="btn-gold" id="modalGoCartBtn">Calcular Frete na Sacola</button>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+      document.getElementById("modalGoCartBtn").addEventListener("click", () => {
+        document.getElementById("infoModal").classList.remove("open");
+        openCartDrawer();
+      });
+    }
+
+    function openExchangeModal() {
+      document.getElementById("infoModalTitle").textContent = "Trocas e Devoluções";
+      document.getElementById("infoModalBody").innerHTML = `
+        <div class="info-card">
+          <h4>✅ Prazo de Arrependimento (7 dias)</h4>
+          <p>Conforme o Código de Defesa do Consumidor, você tem até <strong>7 dias corridos</strong> após o recebimento para solicitar troca ou devolução de peças sem uso, com etiqueta fixada.</p>
+        </div>
+        <div class="info-card">
+          <h4>📏 Dúvida de Tamanho antes de Comprar?</h4>
+          <p>Chame nossa equipe no WhatsApp informando a referência (ex: CK-21) que enviamos medidas aproximadas para você acertar na escolha.</p>
+        </div>
+        <a href="${buildWaLink("Olá! Gostaria de tirar uma dúvida sobre troca/devolução ou medidas.")}" target="_blank" rel="noopener" class="btn-wa-soft">💬 Tirar dúvida no WhatsApp</a>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    // =========================================================================
+    // EVENTS & INIT
+    // =========================================================================
+    function bindEvents() {
+      const searchInput = document.getElementById("searchInput");
+      const searchClear = document.getElementById("searchClear");
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        state.visibleCount = 24;
+        searchClear.classList.toggle("show", searchInput.value.length > 0);
+        renderProducts();
+      });
+      searchClear.addEventListener("click", () => {
+        searchInput.value = ""; state.search = ""; searchClear.classList.remove("show"); renderProducts();
+      });
+
+      document.getElementById("sizeFilter").addEventListener("change", e => { state.size = e.target.value; state.visibleCount = 24; renderProducts(); });
+      document.getElementById("brandFilter").addEventListener("change", e => { state.brand = e.target.value; state.visibleCount = 24; renderProducts(); });
+      document.getElementById("sortSelect").addEventListener("change", e => { state.sort = e.target.value; renderProducts(); });
+      document.getElementById("resetFiltersBtn").addEventListener("click", resetFilters);
+
+      document.getElementById("copyCouponBtn").addEventListener("click", async () => {
+        state.couponApplied = STORE_CONFIG.couponCode;
+        safeSet("ck_coupon_v3", STORE_CONFIG.couponCode);
+        try { await navigator.clipboard.writeText(STORE_CONFIG.couponCode); } catch (e) {}
+        showToast("Cupom CK10 copiado e já ativado na sacola!");
+      });
+
+      document.getElementById("openFavBtn").addEventListener("click", () => { renderFavoritesDrawer(); document.getElementById("favDrawer").classList.add("open"); });
+      document.getElementById("closeFavBtn").addEventListener("click", () => document.getElementById("favDrawer").classList.remove("open"));
+      document.getElementById("openCartBtn").addEventListener("click", openCartDrawer);
+      document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartDrawer").classList.remove("open"));
+      document.getElementById("openShipBtn").addEventListener("click", openShippingModal);
+      document.getElementById("heroShipBtn").addEventListener("click", openShippingModal);
+      document.getElementById("footerShipLink").addEventListener("click", openShippingModal);
+      document.getElementById("footerExchangeLink").addEventListener("click", openExchangeModal);
+      document.getElementById("closeInfoModal").addEventListener("click", () => document.getElementById("infoModal").classList.remove("open"));
+      document.getElementById("closeProductModal").addEventListener("click", () => document.getElementById("productModal").classList.remove("open"));
+      document.getElementById("closeCheckoutModal").addEventListener("click", closeCheckoutModal);
+
+      ["productModal", "infoModal", "cartDrawer", "favDrawer"].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+      });
+      document.getElementById("checkoutModal").addEventListener("click", e => {
+        if (e.target.id === "checkoutModal" && state.ckStep !== 2) closeCheckoutModal();
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          ["productModal", "infoModal", "cartDrawer", "favDrawer"].forEach(id => document.getElementById(id).classList.remove("open"));
+        }
+      });
+
+      // Zoom
+      const pdImgBox = document.getElementById("pdImgBox");
+      const pdMainImg = document.getElementById("pdMainImg");
+      const zoomHint = document.getElementById("zoomHint");
+      pdImgBox.addEventListener("click", e => {
+        const isZoomed = pdImgBox.classList.toggle("zoomed");
+        zoomHint.textContent = isZoomed ? "Toque para reduzir" : "Toque para ampliar";
+        if (isZoomed) {
+          const rect = pdImgBox.getBoundingClientRect();
+          pdMainImg.style.transformOrigin = `${((e.clientX - rect.left) / rect.width) * 100}% ${((e.clientY - rect.top) / rect.height) * 100}%`;
+        } else {
+          pdMainImg.style.transformOrigin = "center center";
+        }
+      });
+      pdImgBox.addEventListener("mousemove", e => {
+        if (!pdImgBox.classList.contains("zoomed")) return;
+        const rect = pdImgBox.getBoundingClientRect();
+        pdMainImg.style.transformOrigin = `${((e.clientX - rect.left) / rect.width) * 100}% ${((e.clientY - rect.top) / rect.height) * 100}%`;
+      });
+
+      document.getElementById("pdAddCartBtn").addEventListener("click", () => {
+        if (!state.activeProduct) return;
+        addToCart(state.activeProduct, state.activeColor, state.activeSize, false);
+        document.getElementById("productModal").classList.remove("open");
+      });
+      document.getElementById("pdBuyNowBtn").addEventListener("click", () => {
+        if (!state.activeProduct) return;
+        document.getElementById("productModal").classList.remove("open");
+        addToCart(state.activeProduct, state.activeColor, state.activeSize, true);
+      });
+    }
+
+    function hideSplash() {
+      const s = document.getElementById("splash");
+      if (s) s.classList.add("hidden");
+    }
+
+    function init() {
+      initBranding();
+      populateFilterOptions();
+      renderCategories();
+      renderProducts();
+      updateCounts();
+      bindEvents();
+      loadServerConfig();
+      setTimeout(hideSplash, 500);
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+    setTimeout(hideSplash, 1400);
+  </script>
+</body>
+</html>
