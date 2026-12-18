@@ -1,9 +1,9 @@
-const { STORE_RULES, jsonResponse, getSuperfreteBaseUrl } = require("./_catalog");
+const { STORE_RULES, jsonResponse, getMelhorEnvioBaseUrl, getMelhorEnvioHeaders } = require("./_catalog");
 
-async function createSuperfreteDraftFromPayment(paymentData) {
-  const sfToken = process.env.SUPERFRETE_TOKEN;
-  if (!sfToken) {
-    return { created: false, reason: "SUPERFRETE_TOKEN não configurado." };
+async function createMelhorEnvioDraftFromPayment(paymentData) {
+  const meToken = process.env.MELHOR_ENVIO_TOKEN;
+  if (!meToken) {
+    return { created: false, reason: "MELHOR_ENVIO_TOKEN não configurado." };
   }
   if (!process.env.SENDER_ADDRESS || !process.env.SENDER_CITY || !process.env.SENDER_STATE) {
     return { created: false, reason: "Endereço do remetente (SENDER_ADDRESS/CITY/STATE) ainda não configurado no Netlify." };
@@ -23,72 +23,88 @@ async function createSuperfreteDraftFromPayment(paymentData) {
     return { created: false, reason: "CEP do destinatário ausente no pedido." };
   }
 
+  const senderDoc = String(process.env.SENDER_DOCUMENT || "").replace(/\D/g, "");
+  const customerDoc = String(meta.customer_cpf || "").replace(/\D/g, "");
+  const orderCode = String(meta.order_code || paymentData.external_reference || paymentData.id);
+  const itemsTotal = items.reduce((s, it) => s + Number(it.unitPrice || 0) * Number(it.qty || 1), 0);
+
+  const fromObj = {
+    name: process.env.SENDER_NAME || STORE_RULES.storeName,
+    phone: String(process.env.SENDER_PHONE || "47989166829").replace(/\D/g, ""),
+    email: process.env.SENDER_EMAIL || "contato@ckcollection.com.br",
+    address: process.env.SENDER_ADDRESS,
+    complement: process.env.SENDER_COMPLEMENT || "",
+    number: process.env.SENDER_NUMBER || "S/N",
+    district: process.env.SENDER_DISTRICT || "Centro",
+    city: process.env.SENDER_CITY,
+    state_abbr: String(process.env.SENDER_STATE || "SC").slice(0, 2).toUpperCase(),
+    country_id: "BR",
+    postal_code: STORE_RULES.originCep || "89182000"
+  };
+  if (senderDoc.length === 11) fromObj.document = senderDoc;
+  else if (senderDoc.length === 14) fromObj.company_document = senderDoc;
+
+  const toObj = {
+    name: meta.customer_name || "Cliente CK Collection",
+    phone: String(meta.customer_phone || "").replace(/\D/g, ""),
+    email: (paymentData.payer && paymentData.payer.email) ? paymentData.payer.email : "",
+    document: customerDoc,
+    address: address.street || "",
+    complement: address.complement || "",
+    number: address.number || "S/N",
+    district: address.district || "",
+    city: address.city || "",
+    state_abbr: String(address.state || "").slice(0, 2).toUpperCase(),
+    country_id: "BR",
+    postal_code: toCep
+  };
+
   const payload = {
-    from: {
-      name: process.env.SENDER_NAME || STORE_RULES.storeName,
-      address: process.env.SENDER_ADDRESS,
-      number: process.env.SENDER_NUMBER || "S/N",
-      complement: process.env.SENDER_COMPLEMENT || "",
-      district: process.env.SENDER_DISTRICT || "Centro",
-      city: process.env.SENDER_CITY,
-      state_abbr: process.env.SENDER_STATE,
-      postal_code: STORE_RULES.originCep || "89182000"
-    },
-    to: {
-      name: meta.customer_name || "Cliente CK Collection",
-      address: address.street || "",
-      number: address.number || "S/N",
-      complement: address.complement || "",
-      district: address.district || "",
-      city: address.city || "",
-      state_abbr: address.state || "",
-      postal_code: toCep
-    },
     service: serviceId,
+    from: fromObj,
+    to: toObj,
     products: items.map(it => ({
       name: `${it.sku} ${it.name}${it.color ? " " + it.color : ""}${it.size ? " Tam " + it.size : ""}`.slice(0, 60),
       quantity: Number(it.qty || 1),
       unitary_value: Number(it.unitPrice || 10)
     })),
-    volumes: {
-      height: Number(pkg.height || 6),
-      width: Number(pkg.width || 24),
-      length: Number(pkg.length || 32),
-      weight: Number(pkg.weight || 0.4)
-    },
+    volumes: [
+      {
+        height: Number(pkg.height || 6),
+        width: Number(pkg.width || 24),
+        length: Number(pkg.length || 32),
+        weight: Number(pkg.weight || 0.4)
+      }
+    ],
     options: {
-      insurance_value: 0,
+      insurance_value: Number(Math.max(1, itemsTotal).toFixed(2)),
       receipt: false,
       own_hand: false,
-      non_commercial: true
-    },
-    tag: String(meta.order_code || paymentData.external_reference || paymentData.id)
+      reverse: false,
+      non_commercial: true,
+      tags: [{ tag: orderCode }]
+    }
   };
 
-  const res = await fetch(`${getSuperfreteBaseUrl()}/api/v0/cart`, {
+  const res = await fetch(`${getMelhorEnvioBaseUrl()}/api/v2/me/cart`, {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${sfToken}`,
-      "User-Agent": process.env.SUPERFRETE_USER_AGENT || "CK Collection (contato@ckcollection.com.br)",
-      "Accept": "application/json",
-      "Content-Type": "application/json"
-    },
+    headers: getMelhorEnvioHeaders(meToken),
     body: JSON.stringify(payload)
   });
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    return { created: false, reason: data.message || `SuperFrete HTTP ${res.status}` };
+    return { created: false, reason: data.message || `Melhor Envio HTTP ${res.status}` };
   }
 
   return {
     created: true,
-    superfreteId: data.id || null,
+    melhorEnvioId: data.id || null,
     protocol: data.protocol || null
   };
 }
 
-exports.createSuperfreteDraftFromPayment = createSuperfreteDraftFromPayment;
+exports.createMelhorEnvioDraftFromPayment = createMelhorEnvioDraftFromPayment;
 
 exports.handler = async function (event) {
   if (event.httpMethod === "OPTIONS") return jsonResponse(200, { ok: true });
@@ -114,9 +130,9 @@ exports.handler = async function (event) {
       return jsonResponse(400, { created: false, reason: `Pagamento ainda não aprovado (${payment.status}).` });
     }
 
-    const result = await createSuperfreteDraftFromPayment(payment);
+    const result = await createMelhorEnvioDraftFromPayment(payment);
     return jsonResponse(200, result);
   } catch (err) {
-    return jsonResponse(500, { created: false, reason: err.message || "Falha ao criar rascunho da etiqueta." });
+    return jsonResponse(500, { created: false, reason: err.message || "Falha ao criar rascunho no Melhor Envio." });
   }
 };

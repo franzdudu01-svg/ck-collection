@@ -14,7 +14,7 @@ exports.handler = async function (event) {
     installmentsMax: STORE_RULES.installmentsMax,
     mpPublicKey: process.env.MP_PUBLIC_KEY || "",
     mpEnabled: Boolean(process.env.MP_PUBLIC_KEY && process.env.MP_ACCESS_TOKEN),
-    superfreteEnabled: Boolean(process.env.SUPERFRETE_TOKEN),
-    superfreteSandbox: process.env.SUPERFRETE_SANDBOX === "true"
+    melhorEnvioEnabled: Boolean(process.env.MELHOR_ENVIO_TOKEN),
+    melhorEnvioSandbox: process.env.MELHOR_ENVIO_SANDBOX === "true"
   });
 };

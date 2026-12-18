@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CK Collection — Moda Fitness, Infantil, Vestuário &amp; Perfumaria</title>
-  <meta name="description" content="CK Collection: Moda Fitness em poliamida, conjuntos infantis Trick Nick e Rovi Kids, vestuário feminino e masculino. Frete real via SuperFrete e Checkout Transparente Mercado Pago com 5% OFF no Pix e cupom CK10.">
+  <meta name="description" content="CK Collection: Moda Fitness em poliamida, conjuntos infantis Trick Nick e Rovi Kids, vestuário feminino e masculino. Frete real via Melhor Envio e Checkout Transparente Mercado Pago com 5% OFF no Pix e cupom CK10.">
   <meta name="theme-color" content="#171513">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -651,7 +651,7 @@
 
   <!-- Top Bar -->
   <div class="topbar">
-    Compra <strong>100% no site</strong> com Frete Real <strong>SuperFrete</strong>
+    Compra <strong>100% no site</strong> com Frete Real <strong>Melhor Envio</strong>
     <span class="sep">•</span> Frete Grátis acima de <strong>R$ 299</strong>
     <span class="sep">•</span> <strong>5% OFF no Pix</strong>
     <span class="sep">•</span> Cupom: <strong>CK10</strong>
@@ -710,7 +710,7 @@
           <div class="hero-eyebrow">✦ Coleção Oficial 2026 • Checkout Seguro no Site</div>
           <h2>Elegância, Conforto <em>&amp;</em> Qualidade em Cada Detalhe</h2>
           <p>
-            Moda Fitness em poliamida de alta compressão, conjuntos infantis Trick Nick &amp; Rovi Kids e peças femininas e masculinas selecionadas. Calcule o frete real pelo SuperFrete e finalize via Pix ou Cartão direto no site.
+            Moda Fitness em poliamida de alta compressão, conjuntos infantis Trick Nick &amp; Rovi Kids e peças femininas e masculinas selecionadas. Calcule o frete real pelo Melhor Envio e finalize via Pix ou Cartão direto no site.
           </p>
           <div class="hero-actions">
             <a href="#vitrine" class="btn-gold">Explorar Vitrine →</a>
@@ -776,7 +776,7 @@
         <div class="trust-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         </div>
-        <h4>Frete Real SuperFrete</h4>
+        <h4>Frete Real Melhor Envio</h4>
         <p>Cotação instantânea de PAC, SEDEX, Mini Envios e Jadlog saindo de SC para todo o Brasil.</p>
       </div>
       <div class="trust-card">
@@ -809,18 +809,18 @@
     <div class="footer-inner">
       <div>
         <h4>CK Collection</h4>
-        <p>Moda Fitness, Infantil, Vestuário Feminino, Masculino e Perfumaria. Checkout seguro direto no site com Mercado Pago e envio rastreado via SuperFrete.</p>
+        <p>Moda Fitness, Infantil, Vestuário Feminino, Masculino e Perfumaria. Checkout seguro direto no site com Mercado Pago e envio rastreado via Melhor Envio.</p>
         <div class="pay-badges">
           <span class="pay-badge">PIX 5% OFF</span>
           <span class="pay-badge">Mercado Pago</span>
-          <span class="pay-badge">SuperFrete</span>
+          <span class="pay-badge">Melhor Envio</span>
           <span class="pay-badge">Visa / Master / Elo</span>
         </div>
       </div>
       <div>
         <h4>Atendimento &amp; Ajuda</h4>
         <ul>
-          <li><button type="button" id="footerShipLink">Envios SuperFrete &amp; Rastreamento</button></li>
+          <li><button type="button" id="footerShipLink">Envios Melhor Envio &amp; Rastreamento</button></li>
           <li><button type="button" id="footerExchangeLink">Trocas e Devoluções</button></li>
           <li><a id="footerWaLink" href="#" target="_blank" rel="noopener">Dúvidas no WhatsApp: (47) 98916-6829</a></li>
           <li><a href="#vitrine">Explorar Todo o Catálogo</a></li>
@@ -891,7 +891,7 @@
     </div>
   </div>
 
-  <!-- Checkout Transparente Modal (SuperFrete + Mercado Pago 100% no Site) -->
+  <!-- Checkout Transparente Modal (Melhor Envio + Mercado Pago 100% no Site) -->
   <div class="backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="ckModalTitle">
     <div class="modal modal-checkout">
       <button type="button" class="modal-close" id="closeCheckoutModal" aria-label="Fechar Checkout">×</button>
@@ -952,7 +952,7 @@
   <script>
     // =========================================================================
     // CONFIGURAÇÃO PÚBLICA DA LOJA
-    // As chaves secretas (SUPERFRETE_TOKEN e MP_ACCESS_TOKEN) ficam protegidas
+    // As chaves secretas (MELHOR_ENVIO_TOKEN e MP_ACCESS_TOKEN) ficam protegidas
     // nas Environment Variables do Netlify — NUNCA cole tokens privados aqui.
     // =========================================================================
     const STORE_CONFIG = {
@@ -1082,9 +1082,9 @@
         loaded: false,
         mpPublicKey: "",
         mpEnabled: false,
-        superfreteEnabled: false
+        melhorEnvioEnabled: false
       },
-      // Shipping (SuperFrete)
+      // Shipping (Melhor Envio)
       cep: "",
       cepAddressText: "",
       shippingLoading: false,
@@ -1226,7 +1226,7 @@
             loaded: true,
             mpPublicKey: data.mpPublicKey || "",
             mpEnabled: Boolean(data.mpEnabled),
-            superfreteEnabled: Boolean(data.superfreteEnabled)
+            melhorEnvioEnabled: Boolean(data.melhorEnvioEnabled)
           };
           if (data.originCep) STORE_CONFIG.originCep = data.originCep;
         }
@@ -1235,7 +1235,7 @@
       }
     }
 
-    async function fetchSuperfreteQuotes(cepRaw, onDone) {
+    async function fetchShippingQuotes(cepRaw, onDone) {
       const digits = String(cepRaw || "").replace(/\D/g, "");
       if (digits.length !== 8) {
         state.shippingError = "Informe um CEP válido com 8 números.";
@@ -1265,10 +1265,10 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || "Erro ao consultar SuperFrete.");
+          throw new Error(data.error || "Erro ao consultar Melhor Envio.");
         }
         state.shippingOptions = Array.isArray(data.options) ? data.options : [];
-        state.shippingSource = data.source || "superfrete";
+        state.shippingSource = data.source || "melhor_envio";
         state.shippingWarning = data.warning || "";
         if (state.shippingOptions.length > 0) {
           const keep = state.shippingOptions.find(o => o.id === state.selectedShipId);
@@ -1285,7 +1285,7 @@
       } catch (err) {
         // Fallback se estiver abrindo index.html offline fora do Netlify
         state.shippingError = err.message === "Failed to fetch"
-          ? "Servidor de frete indisponível localmente. Publique no Netlify para ativar o SuperFrete em tempo real."
+          ? "Servidor de frete indisponível localmente. Publique no Netlify para ativar o Melhor Envio em tempo real."
           : err.message;
         state.shippingOptions = [];
       } finally {
@@ -1698,7 +1698,7 @@
       updateCounts();
       // Se já tinha CEP calculado, recalcula o peso/frete em segundo plano
       if (state.cep.replace(/\D/g, "").length === 8) {
-        fetchSuperfreteQuotes(state.cep, () => {
+        fetchShippingQuotes(state.cep, () => {
           if (document.getElementById("cartDrawer").classList.contains("open")) renderCartDrawer();
         });
       }
@@ -1722,7 +1722,7 @@
       updateCounts();
       renderCartDrawer();
       if (state.cart.length > 0 && state.cep.replace(/\D/g, "").length === 8) {
-        fetchSuperfreteQuotes(state.cep, renderCartDrawer);
+        fetchShippingQuotes(state.cep, renderCartDrawer);
       }
     }
 
@@ -1752,7 +1752,7 @@
       document.getElementById("freeShipBar").innerHTML = missing > 0
         ? `Faltam <strong>${formatBRL(missing)}</strong> para ganhar <strong>Frete Grátis (PAC)</strong>!
            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`
-        : `🎉 Você ganhou <strong>Frete Grátis econômico</strong> via SuperFrete!
+        : `🎉 Você ganhou <strong>Frete Grátis econômico</strong> via Melhor Envio!
            <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>`;
 
       const content = document.getElementById("cartContent");
@@ -1802,7 +1802,7 @@
       const shipBoxHtml = `
         <div class="drawer-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <strong style="font-size:0.8rem;">Frete Real (SuperFrete)</strong>
+            <strong style="font-size:0.8rem;">Frete Real (Melhor Envio)</strong>
             <span class="sf-badge">Origem 89182-000</span>
           </div>
           <div class="inline-form">
@@ -1861,9 +1861,9 @@
           state.cep = cepInput.value;
         });
         cepInput.addEventListener("keydown", e => {
-          if (e.key === "Enter") { e.preventDefault(); fetchSuperfreteQuotes(state.cep, renderCartDrawer); }
+          if (e.key === "Enter") { e.preventDefault(); fetchShippingQuotes(state.cep, renderCartDrawer); }
         });
-        document.getElementById("calcCepBtn").addEventListener("click", () => fetchSuperfreteQuotes(state.cep, renderCartDrawer));
+        document.getElementById("calcCepBtn").addEventListener("click", () => fetchShippingQuotes(state.cep, renderCartDrawer));
       }
       content.querySelectorAll("[data-pick-ship]").forEach(lbl => {
         lbl.addEventListener("click", () => {
@@ -1902,7 +1902,7 @@
     }
 
     // =========================================================================
-    // CHECKOUT TRANSPARENTE (3 ETAPAS — SUPERFRETE + MERCADO PAGO)
+    // CHECKOUT TRANSPARENTE (3 ETAPAS — MELHOR ENVIO + MERCADO PAGO)
     // =========================================================================
     function stopPixPolling() {
       if (state.pixPollTimer) {
@@ -1952,7 +1952,7 @@
       else renderCheckoutStep3();
     }
 
-    // --- STEP 1: DADOS & ENTREGA (SUPERFRETE) ---
+    // --- STEP 1: DADOS & ENTREGA (MELHOR ENVIO) ---
     function renderCheckoutStep1() {
       const c = state.ckCustomer;
       const body = document.getElementById("ckBody");
@@ -1981,7 +1981,7 @@
         </div>
 
         <div class="ck-panel">
-          <h4><span>2. Endereço &amp; Frete SuperFrete</span><span class="sf-badge">Origem 89182-000</span></h4>
+          <h4><span>2. Endereço &amp; Frete Melhor Envio</span><span class="sf-badge">Origem 89182-000</span></h4>
           <div class="inline-form">
             <input id="ckCep" type="text" inputmode="numeric" maxlength="9" placeholder="CEP (00000-000)" value="${escapeHtml(state.cep)}">
             <button type="button" class="btn-dark-sm" id="ckCalcCepBtn" ${state.shippingLoading ? "disabled" : ""}>${state.shippingLoading ? "Calculando..." : "Buscar CEP & Frete"}</button>
@@ -2055,11 +2055,11 @@
         state.cep = ckCep.value;
       });
       ckCep.addEventListener("keydown", e => {
-        if (e.key === "Enter") { e.preventDefault(); syncCustomer(); fetchSuperfreteQuotes(state.cep, renderCheckoutStep1); }
+        if (e.key === "Enter") { e.preventDefault(); syncCustomer(); fetchShippingQuotes(state.cep, renderCheckoutStep1); }
       });
       document.getElementById("ckCalcCepBtn").addEventListener("click", () => {
         syncCustomer();
-        fetchSuperfreteQuotes(state.cep, renderCheckoutStep1);
+        fetchShippingQuotes(state.cep, renderCheckoutStep1);
       });
 
       body.querySelectorAll("[data-pick-ship]").forEach(lbl => {
@@ -2078,7 +2078,7 @@
         if (!isValidCpf(cc.cpf)) { state.ckError = "CPF inválido. Confira os 11 dígitos."; renderCheckoutStep1(); return; }
         if (cc.phone.replace(/\D/g, "").length < 10) { state.ckError = "Informe um telefone/WhatsApp com DDD."; renderCheckoutStep1(); return; }
         if (state.cep.replace(/\D/g, "").length !== 8 || state.shippingOptions.length === 0) {
-          state.ckError = "Informe seu CEP e clique em 'Buscar CEP & Frete' para selecionar a entrega SuperFrete.";
+          state.ckError = "Informe seu CEP e clique em 'Buscar CEP & Frete' para selecionar a entrega Melhor Envio.";
           renderCheckoutStep1();
           return;
         }
@@ -2112,7 +2112,7 @@
           <div class="sum-row"><span>Subtotal</span><span>${formatBRL(t.subtotal)}</span></div>
           ${t.couponDiscount > 0 ? `<div class="sum-row discount"><span>Cupom ${escapeHtml(state.couponApplied)}</span><span>−${formatBRL(t.couponDiscount)}</span></div>` : ""}
           ${t.pixDiscount > 0 ? `<div class="sum-row discount"><span>Desconto Pix (5% OFF)</span><span>−${formatBRL(t.pixDiscount)}</span></div>` : ""}
-          <div class="sum-row"><span>Frete SuperFrete (${escapeHtml(t.ship ? t.ship.name : "")})</span><span>${t.shipCost === 0 ? "GRÁTIS" : formatBRL(t.shipCost)}</span></div>
+          <div class="sum-row"><span>Frete Melhor Envio (${escapeHtml(t.ship ? t.ship.name : "")})</span><span>${t.shipCost === 0 ? "GRÁTIS" : formatBRL(t.shipCost)}</span></div>
           <div class="sum-row total"><span>Total a Pagar</span><span>${formatBRL(t.total)}</span></div>
         </div>
 
@@ -2443,10 +2443,10 @@
           <h4>Detalhes da Compra</h4>
           <div class="sum-row"><span>ID Pagamento (Mercado Pago)</span><strong>#${escapeHtml(ord.paymentId)}</strong></div>
           <div class="sum-row"><span>Forma de Pagamento</span><strong>${escapeHtml(ord.method)}</strong></div>
-          <div class="sum-row"><span>Envio (SuperFrete)</span><strong>${escapeHtml(ord.shipping ? ord.shipping.name : "SuperFrete")} (${escapeHtml(ord.shipping ? ord.shipping.daysLabel : "")})</strong></div>
+          <div class="sum-row"><span>Envio (Melhor Envio)</span><strong>${escapeHtml(ord.shipping ? ord.shipping.name : "Melhor Envio")} (${escapeHtml(ord.shipping ? ord.shipping.daysLabel : "")})</strong></div>
           <div class="sum-row"><span>Destinatário</span><strong>${escapeHtml(ord.customer.name)}</strong></div>
           <div class="sum-row"><span>Endereço</span><span>${escapeHtml(ord.customer.street)}, ${escapeHtml(ord.customer.number)} — ${escapeHtml(ord.customer.city)}/${escapeHtml(ord.customer.state)} (${escapeHtml(ord.customer.cep)})</span></div>
-          ${ord.label && ord.label.created ? `<div class="sum-row discount"><span>Etiqueta SuperFrete</span><span>Pré-postagem registrada ✓</span></div>` : ""}
+          ${ord.label && ord.label.created ? `<div class="sum-row discount"><span>Etiqueta Melhor Envio</span><span>Enviada para o carrinho Melhor Envio ✓</span></div>` : ""}
           <div style="border-top:1px dashed var(--sand);padding-top:8px;display:grid;gap:4px;">
             ${ord.items.map(it => `
               <div class="sum-row">
@@ -2476,10 +2476,10 @@
     // INFO MODALS
     // =========================================================================
     function openShippingModal() {
-      document.getElementById("infoModalTitle").textContent = "Envios SuperFrete & Rastreamento";
+      document.getElementById("infoModalTitle").textContent = "Envios Melhor Envio & Rastreamento";
       document.getElementById("infoModalBody").innerHTML = `
         <div class="info-card">
-          <h4>🚚 Frete Real Integrado (SuperFrete)</h4>
+          <h4>🚚 Frete Real Integrado (Melhor Envio)</h4>
           <p>Todos os pedidos saem de Santa Catarina (CEP <strong>89182-000</strong>) via <strong>Correios (PAC, SEDEX, Mini Envios)</strong> ou <strong>Jadlog</strong>. Compras acima de <strong>R$ 299</strong> ganham Frete Grátis econômico automaticamente na sacola.</p>
         </div>
         <div class="info-card">
@@ -2491,7 +2491,7 @@
           <p>Assim que seu pacote for postado, você recebe o código de rastreio e pode acompanhar abaixo:</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <a href="https://rastreamento.correios.com.br/" target="_blank" rel="noopener" class="btn-dark-sm">Correios</a>
-            <a href="https://superfrete.com/rastreamento" target="_blank" rel="noopener" class="btn-dark-sm">Rastrear SuperFrete</a>
+            <a href="https://www.melhorrastreio.com.br/" target="_blank" rel="noopener" class="btn-dark-sm">Melhor Rastreio</a>
           </div>
         </div>
         <button type="button" class="btn-gold" id="modalGoCartBtn">Calcular Frete na Sacola</button>

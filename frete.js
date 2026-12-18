@@ -1,4 +1,4 @@
-const { jsonResponse, validateAndHydrateItems, quoteSuperfrete } = require("./_catalog");
+const { jsonResponse, validateAndHydrateItems, quoteMelhorEnvio } = require("./_catalog");
 
 async function lookupViaCep(cep) {
   try {
@@ -35,7 +35,7 @@ exports.handler = async function (event) {
     const subtotal = hydratedItems.reduce((sum, i) => sum + i.lineTotal, 0);
 
     const [quote, addressInfo] = await Promise.all([
-      quoteSuperfrete({ destinationCep, hydratedItems, subtotal }),
+      quoteMelhorEnvio({ destinationCep, hydratedItems, subtotal }),
       lookupViaCep(destinationCep)
     ]);
 
@@ -45,6 +45,6 @@ exports.handler = async function (event) {
       address: addressInfo
     });
   } catch (err) {
-    return jsonResponse(400, { error: err.message || "Não foi possível calcular o frete." });
+    return jsonResponse(400, { error: err.message || "Não foi possível calcular o frete no Melhor Envio." });
   }
 };

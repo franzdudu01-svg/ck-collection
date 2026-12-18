@@ -5,9 +5,9 @@ const {
   validateAndHydrateItems,
   calculatePackage,
   computeTotals,
-  quoteSuperfrete
+  quoteMelhorEnvio
 } = require("./_catalog");
-const { createSuperfreteDraftFromPayment } = require("./etiqueta");
+const { createMelhorEnvioDraftFromPayment } = require("./etiqueta");
 
 const STATUS_DETAIL_PT = {
   accredited: "Pagamento aprovado com sucesso!",
@@ -70,9 +70,8 @@ exports.handler = async function (event) {
       return jsonResponse(400, { error: "Preencha o endereço completo de entrega." });
     }
 
-    // Recalcula o frete no servidor para impedir manipulação de valores no navegador
     const reqShip = body.shipping || {};
-    const quote = await quoteSuperfrete({
+    const quote = await quoteMelhorEnvio({
       destinationCep: destCep,
       hydratedItems,
       subtotal: rawSubtotal
@@ -161,7 +160,7 @@ exports.handler = async function (event) {
         }),
         package_json: JSON.stringify(pkg),
         shipping_service_id: matchedShip.serviceId,
-        shipping_name: matchedShip.name,
+        shipping_name: `${matchedShip.company} ${matchedShip.name}`.trim(),
         shipping_cost: matchedShip.cost,
         coupon_applied: totals.couponApplied || ""
       }
@@ -169,7 +168,6 @@ exports.handler = async function (event) {
 
     if (method === "pix") {
       mpPayload.payment_method_id = "pix";
-      // Expira em 30 minutos
       mpPayload.date_of_expiration = new Date(Date.now() + 30 * 60 * 1000).toISOString();
     } else {
       const cardData = body.cardData || {};
@@ -225,11 +223,10 @@ exports.handler = async function (event) {
       });
     }
 
-    // Cartão de Crédito: se aprovado na hora, já cria o rascunho da etiqueta no SuperFrete
     let label = null;
     if (mpData.status === "approved") {
       try {
-        label = await createSuperfreteDraftFromPayment(mpData);
+        label = await createMelhorEnvioDraftFromPayment(mpData);
       } catch (e) {
         label = { created: false, reason: e.message };
       }

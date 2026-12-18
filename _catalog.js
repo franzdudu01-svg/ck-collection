@@ -1,4 +1,4 @@
-// Base oficial do servidor — garante integridade de preços, pesos e estoque
+// Base oficial do servidor — valida preços, pesos, estoque e cota no Melhor Envio v2
 const STORE_RULES = {
   storeName: "CK Collection",
   originCep: (process.env.ORIGIN_CEP || "89182000").replace(/\D/g, ""),
@@ -68,7 +68,6 @@ function calculatePackage(hydratedItems) {
   const totalQty = hydratedItems.reduce((acc, i) => acc + i.qty, 0);
   const totalGrams = hydratedItems.reduce((acc, i) => acc + (i.weightGrams * i.qty), 0);
   const weightKg = Number(Math.max(0.3, totalGrams / 1000).toFixed(2));
-  // Caixa/envelope padrão de moda dobrada (limites aceitos pelos Correios e SuperFrete)
   const height = Math.min(40, Math.max(4, 2 + totalQty * 2));
   const width = 24;
   const length = 32;
@@ -98,20 +97,28 @@ function computeTotals(hydratedItems, couponCode, paymentMethod, shippingCost) {
   };
 }
 
-function getSuperfreteBaseUrl() {
-  return process.env.SUPERFRETE_SANDBOX === "true"
-    ? "https://sandbox.superfrete.com"
-    : "https://api.superfrete.com";
+function getMelhorEnvioBaseUrl() {
+  return process.env.MELHOR_ENVIO_SANDBOX === "true"
+    ? "https://sandbox.melhorenvio.com.br"
+    : "https://melhorenvio.com.br";
 }
 
-async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
-  const token = process.env.SUPERFRETE_TOKEN;
+function getMelhorEnvioHeaders(token) {
+  return {
+    "Authorization": `Bearer ${token}`,
+    "User-Agent": process.env.MELHOR_ENVIO_USER_AGENT || "CK Collection (contato@ckcollection.com.br)",
+    "Accept": "application/json",
+    "Content-Type": "application/json"
+  };
+}
+
+async function quoteMelhorEnvio({ destinationCep, hydratedItems, subtotal }) {
+  const token = process.env.MELHOR_ENVIO_TOKEN;
   const originCep = STORE_RULES.originCep || "89182000";
   const pkg = calculatePackage(hydratedItems);
   const freeEligible = subtotal >= STORE_RULES.freeShippingThreshold;
 
   if (!token) {
-    // Fallback claro quando o token ainda não foi configurado no Netlify (para testes visuais)
     const pfx = parseInt(destinationCep.slice(0, 2), 10);
     let zone = 2;
     if (pfx >= 88 && pfx <= 89) zone = 1;
@@ -127,14 +134,14 @@ async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
 
     return {
       source: "fallback_unconfigured",
-      warning: "SUPERFRETE_TOKEN ainda não configurado no Netlify. Exibindo estimativa temporária.",
+      warning: "MELHOR_ENVIO_TOKEN ainda não configurado no Netlify. Exibindo estimativa temporária.",
       originCep,
       package: pkg,
       options: [
         {
-          id: "sf-1",
+          id: "me-1",
           serviceId: 1,
-          name: "PAC (Correios)",
+          name: "PAC",
           company: "Correios",
           days: zone <= 1.5 ? 5 : zone <= 2 ? 8 : 12,
           daysLabel: (zone <= 1.5 ? "4 a 6" : zone <= 2 ? "6 a 9" : "8 a 14") + " dias úteis",
@@ -143,9 +150,9 @@ async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
           free: freeEligible
         },
         {
-          id: "sf-3",
+          id: "me-3",
           serviceId: 3,
-          name: "Jadlog .Package",
+          name: ".Package",
           company: "Jadlog",
           days: zone <= 1.5 ? 4 : zone <= 2 ? 7 : 10,
           daysLabel: (zone <= 1.5 ? "3 a 5" : zone <= 2 ? "5 a 8" : "7 a 12") + " dias úteis",
@@ -154,9 +161,9 @@ async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
           free: false
         },
         {
-          id: "sf-2",
+          id: "me-2",
           serviceId: 2,
-          name: "SEDEX (Correios)",
+          name: "SEDEX",
           company: "Correios",
           days: zone <= 1.5 ? 2 : zone <= 2 ? 4 : 6,
           daysLabel: (zone <= 1.5 ? "1 a 3" : zone <= 2 ? "2 a 5" : "4 a 7") + " dias úteis",
@@ -168,51 +175,46 @@ async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
     };
   }
 
-  const url = `${getSuperfreteBaseUrl()}/api/v0/calculator`;
+  const url = `${getMelhorEnvioBaseUrl()}/api/v2/me/shipment/calculate`;
   const payload = {
     from: { postal_code: originCep },
     to: { postal_code: destinationCep },
-    services: "1,2,17,3",
+    package: pkg,
     options: {
-      own_hand: false,
-      receipt: false,
       insurance_value: Number(subtotal.toFixed(2)),
-      use_insurance_value: false
-    },
-    package: pkg
+      receipt: false,
+      own_hand: false
+    }
   };
 
   const res = await fetch(url, {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "User-Agent": process.env.SUPERFRETE_USER_AGENT || "CK Collection (contato@ckcollection.com.br)",
-      "Accept": "application/json",
-      "Content-Type": "application/json"
-    },
+    headers: getMelhorEnvioHeaders(token),
     body: JSON.stringify(payload)
   });
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    throw new Error(`Erro ao consultar SuperFrete (HTTP ${res.status}): ${errText.slice(0, 180)}`);
+    throw new Error(`Erro ao consultar Melhor Envio (HTTP ${res.status}): ${errText.slice(0, 180)}`);
   }
 
   const data = await res.json();
   const list = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
   const valid = list
-    .filter(opt => !opt.error && Number(opt.price) > 0)
+    .filter(opt => !opt.error && Number(opt.custom_price || opt.price) > 0)
     .map(opt => {
       const serviceId = Number(opt.id);
-      const originalPrice = Number(Number(opt.price).toFixed(2));
-      const days = Number(opt.delivery_time || opt.custom_delivery_time || 7);
-      const minDays = opt.delivery_range && opt.delivery_range.min ? opt.delivery_range.min : Math.max(1, days - 1);
-      const maxDays = opt.delivery_range && opt.delivery_range.max ? opt.delivery_range.max : days;
+      const originalPrice = Number(Number(opt.custom_price || opt.price).toFixed(2));
+      const days = Number(opt.custom_delivery_time || opt.delivery_time || 7);
+      const range = opt.custom_delivery_range || opt.delivery_range || {};
+      const minDays = Number(range.min || Math.max(1, days - 1));
+      const maxDays = Number(range.max || days);
+      const company = (opt.company && opt.company.name) ? opt.company.name : "Melhor Envio";
       return {
-        id: `sf-${serviceId}`,
+        id: `me-${serviceId}`,
         serviceId,
         name: opt.name || `Serviço ${serviceId}`,
-        company: (opt.company && opt.company.name) ? opt.company.name : "SuperFrete",
+        company,
         days,
         daysLabel: minDays === maxDays ? `${maxDays} dias úteis` : `${minDays} a ${maxDays} dias úteis`,
         originalPrice,
@@ -223,10 +225,9 @@ async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
     .sort((a, b) => a.originalPrice - b.originalPrice);
 
   if (valid.length === 0) {
-    throw new Error("Nenhuma opção de entrega disponível no SuperFrete para este CEP.");
+    throw new Error("Nenhuma opção de entrega disponível no Melhor Envio para este CEP.");
   }
 
-  // Aplica Frete Grátis na opção econômica (PAC=1 ou Mini Envios=17 ou a mais barata) acima de R$ 299
   if (freeEligible) {
     const eco = valid.find(o => o.serviceId === 1) || valid.find(o => o.serviceId === 17) || valid[0];
     if (eco) {
@@ -236,7 +237,7 @@ async function quoteSuperfrete({ destinationCep, hydratedItems, subtotal }) {
   }
 
   return {
-    source: "superfrete",
+    source: "melhor_envio",
     originCep,
     package: pkg,
     options: valid
@@ -251,6 +252,7 @@ module.exports = {
   validateAndHydrateItems,
   calculatePackage,
   computeTotals,
-  getSuperfreteBaseUrl,
-  quoteSuperfrete
+  getMelhorEnvioBaseUrl,
+  getMelhorEnvioHeaders,
+  quoteMelhorEnvio
 };
