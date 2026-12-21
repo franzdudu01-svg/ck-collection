@@ -1,0 +1,22 @@
+:root {
+  --edev-bg: #09090b;
+  --edev-surface: #18181b;
+  --edev-text: #fafafa;
+  --edev-muted: #a1a1aa;
+  --edev-accent: #a78bfa;
+  --edev-radius-sm: 0.75rem;
+  --edev-radius-md: 1rem;
+  --edev-radius-lg: 1.5rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  background-color: var(--edev-bg);
+  color: var(--edev-text);
+  -webkit-font-smoothing: antialiased;
+}
