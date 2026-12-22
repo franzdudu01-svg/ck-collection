@@ -1,4 +1,4 @@
-const { jsonResponse } = require("./_catalog");
+const { jsonResponse, finalizePaidOrderInSupabase } = require("./_catalog");
 
 exports.handler = async function (event) {
   if (event.httpMethod === "OPTIONS") return jsonResponse(200, { ok: true });
@@ -20,12 +20,23 @@ exports.handler = async function (event) {
       return jsonResponse(400, { error: data.message || "Pagamento não encontrado." });
     }
 
+    const approved = data.status === "approved";
+    let supabaseSync = null;
+    if (approved) {
+      try {
+        supabaseSync = await finalizePaidOrderInSupabase(data);
+      } catch (e) {
+        supabaseSync = { synced: false, error: e.message };
+      }
+    }
+
     return jsonResponse(200, {
       id: data.id,
       orderCode: data.external_reference || "",
       status: data.status,
       statusDetail: data.status_detail,
-      approved: data.status === "approved"
+      approved,
+      supabaseSync
     });
   } catch (err) {
     return jsonResponse(500, { error: err.message || "Falha ao consultar status." });

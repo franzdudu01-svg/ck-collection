@@ -1,4 +1,4 @@
-const { jsonResponse, validateAndHydrateItems, quoteMelhorEnvio } = require("./_catalog");
+const { jsonResponse, validateAndHydrateItemsAsync, quoteMelhorEnvio } = require("./_catalog");
 
 async function lookupViaCep(cep) {
   try {
@@ -31,7 +31,7 @@ exports.handler = async function (event) {
       return jsonResponse(400, { error: "Informe um CEP válido com 8 dígitos." });
     }
 
-    const hydratedItems = validateAndHydrateItems(body.items);
+    const hydratedItems = await validateAndHydrateItemsAsync(body.items);
     const subtotal = hydratedItems.reduce((sum, i) => sum + i.lineTotal, 0);
 
     const [quote, addressInfo] = await Promise.all([

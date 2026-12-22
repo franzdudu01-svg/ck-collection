@@ -2,7 +2,9 @@ const crypto = require("crypto");
 const {
   STORE_RULES,
   jsonResponse,
-  validateAndHydrateItems,
+  validateAndHydrateItemsAsync,
+  saveOrderInSupabase,
+  finalizePaidOrderInSupabase,
   calculatePackage,
   computeTotals,
   quoteMelhorEnvio
@@ -51,7 +53,7 @@ exports.handler = async function (event) {
 
     const body = JSON.parse(event.body || "{}");
     const method = body.method === "card" ? "card" : "pix";
-    const hydratedItems = validateAndHydrateItems(body.items);
+    const hydratedItems = await validateAndHydrateItemsAsync(body.items);
     const pkg = calculatePackage(hydratedItems);
     const rawSubtotal = hydratedItems.reduce((sum, i) => sum + i.lineTotal, 0);
 
@@ -207,6 +209,32 @@ exports.handler = async function (event) {
       });
     }
 
+    // Registra o pedido no Supabase (pendente para Pix/análise; aprovado é baixado logo abaixo)
+    if (method === "pix" || mpData.status === "approved" || mpData.status === "in_process" || mpData.status === "pending") {
+      try {
+        await saveOrderInSupabase({
+          mpData,
+          orderCode,
+          customer: { name: fullName, email, phone },
+          address: {
+            cep: destCep,
+            street: address.street,
+            number: address.number,
+            complement: address.complement || "",
+            district: address.district || "",
+            city: address.city,
+            state: address.state
+          },
+          hydratedItems,
+          totals,
+          matchedShip,
+          method
+        });
+      } catch (e) {
+        console.warn("Falha ao registrar pedido no Supabase:", e.message);
+      }
+    }
+
     if (method === "pix") {
       const tx = (mpData.point_of_interaction && mpData.point_of_interaction.transaction_data) || {};
       return jsonResponse(200, {
@@ -225,6 +253,11 @@ exports.handler = async function (event) {
 
     let label = null;
     if (mpData.status === "approved") {
+      try {
+        await finalizePaidOrderInSupabase(mpData);
+      } catch (e) {
+        console.warn("Falha ao dar baixa no Supabase:", e.message);
+      }
       try {
         label = await createMelhorEnvioDraftFromPayment(mpData);
       } catch (e) {
