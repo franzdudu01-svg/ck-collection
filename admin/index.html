@@ -1,1 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin — CK Collection</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --text: #141416;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #111111;
+      --primary-hover: #2c2c30;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+    .hidden { display: none !important; }
 
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 28px 24px; box-shadow: 0 12px 32px rgba(0,0,0,0.06); }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { color: var(--muted); font-weight: 500; font-size: 13px; display: block; margin-top: 2px; }
+    .field { margin-top: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .input, .select, .textarea {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px;
+      background: #fff; color: var(--text); font-size: 14px; outline: none; transition: border-color .15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .textarea { resize: vertical; min-height: 76px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px; padding: 11px 16px; font-weight: 600; font-size: 14px;
+      cursor: pointer; transition: opacity .15s, background .15s;
+    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: #f3f4f6; color: var(--text); }
+    .btn-ghost:hover { background: #e5e7eb; }
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* Header & Tabs */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { max-width: 1040px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tabs { max-width: 1040px; margin: 0 auto; padding: 0 12px 10px; display: flex; gap: 6px; overflow-x: auto; }
+    .tab {
+      border: none; background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+
+    /* Main */
+    .container { max-width: 1040px; margin: 0 auto; padding: 18px 16px 80px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .section-head h2 { font-size: 19px; font-weight: 800; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .toolbar .input { flex: 1; min-width: 180px; }
+
+    /* Cards & Lists */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 21px; font-weight: 800; margin-top: 4px; }
+    .stat-green { color: var(--green); }
+    .stat-red { color: var(--red); }
+
+    .list { display: grid; gap: 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .thumb {
+      width: 68px; height: 84px; border-radius: 12px; object-fit: cover;
+      background: #f3f4f6; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .thumb-empty {
+      width: 68px; height: 84px; border-radius: 12px; background: #f3f4f6;
+      border: 1px solid var(--border); flex-shrink: 0; display: flex; align-items: center;
+      justify-content: center; color: #9ca3af; font-size: 11px; font-weight: 600; text-align: center;
+    }
+    .card-body { flex: 1; min-width: 0; }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .card-title { font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .price-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14.5px; font-weight: 800; }
+    .price-old { color: var(--muted); text-decoration: line-through; font-weight: 500; font-size: 12.5px; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-off { background: #e5e7eb; color: #4b5563; }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-err { background: var(--red-bg); color: var(--red); }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* Estoque rápido */
+    .stock-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .stock-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: #f9fafb;
+      border: 1px solid var(--border); border-radius: 12px; padding: 5px 8px; font-size: 13px; font-weight: 600;
+    }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:active { background: #e5e7eb; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 50;
+      display: flex; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 22px 22px 0 0; padding: 22px 18px 26px;
+    }
+    @media (min-width: 640px) {
+      .modal { border-radius: 22px; padding: 24px; }
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .preset-btn {
+      border: 1px solid var(--border); background: #f9fafb; border-radius: 8px;
+      padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .size-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .preview-img { width: 88px; height: 106px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); margin-top: 8px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 36px 16px; background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); font-size: 14px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #111; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 600; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+    .err-msg { color: var(--red); font-size: 13px; margin-top: 10px; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">CK Collection <span>Painel Administrativo</span></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" class="input" type="email" required placeholder="seu@email.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Senha</label>
+          <input id="loginPass" class="input" type="password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div id="loginError" class="err-msg hidden"></div>
+        <div class="field">
+          <button id="loginBtn" type="submit" class="btn btn-primary btn-full">Entrar no painel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAINEL LOGADO -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">CK Collection <span id="userEmailLabel"></span></div>
+        <div style="display:flex; gap:8px;">
+          <a href="/" target="_blank" class="btn btn-ghost btn-sm" style="text-decoration:none;">Ver loja</a>
+          <button id="logoutBtn" class="btn btn-ghost btn-sm">Sair</button>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="produtos">Produtos</button>
+        <button class="tab" data-tab="estoque">Estoque rápido</button>
+        <button class="tab" data-tab="pedidos">Pedidos</button>
+        <button class="tab" data-tab="financeiro">Financeiro</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- ABA PRODUTOS -->
+      <section id="tab-produtos">
+        <div class="section-head">
+          <h2>Produtos (<span id="prodCount">0</span>)</h2>
+          <button id="newProdBtn" class="btn btn-primary btn-sm">+ Nova peça</button>
+        </div>
+        <div class="toolbar">
+          <input id="prodSearch" class="input" type="search" placeholder="Buscar por nome, SKU ou marca..." />
+          <select id="prodFilter" class="select" style="width:auto; min-width:130px;">
+            <option value="todos">Todos</option>
+            <option value="ativos">Ativos</option>
+            <option value="ocultos">Ocultos</option>
+          </select>
+        </div>
+        <div id="prodList" class="list"></div>
+      </section>
+
+      <!-- ABA ESTOQUE -->
+      <section id="tab-estoque" class="hidden">
+        <div class="section-head">
+          <h2>Estoque rápido por tamanho</h2>
+        </div>
+        <div class="toolbar">
+          <input id="stockSearch" class="input" type="search" placeholder="Filtrar peça..." />
+        </div>
+        <div id="stockList" class="list"></div>
+      </section>
+
+      <!-- ABA PEDIDOS -->
+      <section id="tab-pedidos" class="hidden">
+        <div class="section-head">
+          <h2>Pedidos</h2>
+          <select id="orderFilter" class="select" style="width:auto; min-width:140px;">
+            <option value="todos">Todos os status</option>
+            <option value="pendente">Pendentes</option>
+            <option value="pago">Pagos</option>
+            <option value="enviado">Enviados</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+        </div>
+        <div id="ordersList" class="list"></div>
+      </section>
+
+      <!-- ABA FINANCEIRO -->
+      <section id="tab-financeiro" class="hidden">
+        <div class="section-head">
+          <h2>Financeiro</h2>
+          <button id="newFinBtn" class="btn btn-primary btn-sm">+ Lançamento</button>
+        </div>
+        <div class="toolbar">
+          <input id="finMonth" class="input" type="month" style="max-width:190px;" />
+          <button id="finAllBtn" class="btn btn-ghost btn-sm">Ver todos</button>
+        </div>
+        <div class="grid-cards">
+          <div class="stat-card">
+            <div class="stat-label">Entradas</div>
+            <div id="finEntradas" class="stat-value stat-green">R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Saídas</div>
+            <div id="finSaidas" class="stat-value stat-red">R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Saldo</div>
+            <div id="finSaldo" class="stat-value">R$ 0,00</div>
+          </div>
+        </div>
+        <div id="finList" class="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PRODUTO -->
+  <div id="prodModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="prodModalTitle" style="font-size:18px; font-weight:800;">Nova peça</h3>
+        <button id="closeProdModal" class="btn btn-ghost btn-sm">Fechar</button>
+      </div>
+      <form id="prodForm">
+        <input type="hidden" id="pId" />
+        <div class="field">
+          <label>Nome da peça *</label>
+          <input id="pNome" class="input" required placeholder="Ex: Conjunto Trick Nick" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Código / SKU</label>
+            <input id="pSku" class="input" placeholder="Ex: CK-76" />
+          </div>
+          <div class="field">
+            <label>Marca</label>
+            <input id="pMarca" class="input" placeholder="Ex: Vida Fit" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Categoria</label>
+            <input id="pCategoria" class="input" placeholder="Ex: Fitness, Infantil" />
+          </div>
+          <div class="field">
+            <label>Peso (gramas - frete)</label>
+            <input id="pPeso" class="input" type="number" min="50" value="300" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Preço (R$) *</label>
+            <input id="pPreco" class="input" required placeholder="89,90" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label>Preço promocional (R$)</label>
+            <input id="pPromo" class="input" placeholder="Opcional" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Foto da peça (enviar do celular ou colar link)</label>
+          <input id="pFile" class="input" type="file" accept="image/*" />
+          <input id="pImgUrl" class="input" style="margin-top:8px;" placeholder="Ou cole o link da imagem (https://...)" />
+          <img id="pPreview" class="preview-img hidden" alt="Pré-visualização" />
+        </div>
+        <div class="field">
+          <label>Descrição</label>
+          <textarea id="pDesc" class="textarea" placeholder="Detalhes do tecido, modelagem..."></textarea>
+        </div>
+        <div class="field">
+          <label>Estoque por tamanho</label>
+          <div class="presets">
+            <button type="button" class="preset-btn" data-size="U">U</button>
+            <button type="button" class="preset-btn" data-size="P">P</button>
+            <button type="button" class="preset-btn" data-size="M">M</button>
+            <button type="button" class="preset-btn" data-size="G">G</button>
+            <button type="button" class="preset-btn" data-size="GG">GG</button>
+            <button type="button" class="preset-btn" data-size="1">1</button>
+            <button type="button" class="preset-btn" data-size="2">2</button>
+            <button type="button" class="preset-btn" data-size="4">4</button>
+            <button type="button" class="preset-btn" data-size="6">6</button>
+            <button type="button" class="preset-btn" data-size="8">8</button>
+            <button type="button" class="preset-btn" data-size="10">10</button>
+          </div>
+          <div id="sizesContainer"></div>
+          <div class="size-row">
+            <input id="customSizeName" class="input" placeholder="Outro tamanho (ex: 12, 38)" />
+            <button type="button" id="addCustomSizeBtn" class="btn btn-ghost btn-sm">+ Adicionar</button>
+          </div>
+        </div>
+        <div class="field" style="display:flex; align-items:center; gap:8px;">
+          <input id="pAtivo" type="checkbox" checked style="width:18px; height:18px;" />
+          <label for="pAtivo" style="margin:0;">Mostrar peça na loja</label>
+        </div>
+        <div class="field" style="margin-top:18px;">
+          <button id="saveProdBtn" type="submit" class="btn btn-primary btn-full">Salvar peça</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FINANCEIRO -->
+  <div id="finModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;">Novo lançamento</h3>
+        <button id="closeFinModal" class="btn btn-ghost btn-sm">Fechar</button>
+      </div>
+      <form id="finForm">
+        <div class="row-2">
+          <div class="field">
+            <label>Tipo *</label>
+            <select id="fTipo" class="select">
+              <option value="entrada">Entrada (+)</option>
+              <option value="saida">Saída (-)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Data *</label>
+            <input id="fData" class="input" type="date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Descrição *</label>
+          <input id="fDesc" class="input" required placeholder="Ex: Venda na loja, Compra fornecedor, Embalagens" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Categoria</label>
+            <input id="fCat" class="input" placeholder="Ex: Vendas, Fornecedor, Frete" value="Geral" />
+          </div>
+          <div class="field">
+            <label>Valor (R$) *</label>
+            <input id="fValor" class="input" required placeholder="120,00" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:18px;">
+          <button id="saveFinBtn" type="submit" class="btn btn-primary btn-full">Salvar lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let sb = null;
+    let state = { products: [], orders: [], finance: [], showAllFin: false };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const money = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const parseMoney = (s) => {
+      const n = Number(String(s || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
+      return Number.isFinite(n) ? Number(n.toFixed(2)) : NaN;
+    };
+
+    let toastTimer;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("/.netlify/functions/config");
+        const cfg = await res.json();
+        if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+          showLoginError("Configure SUPABASE_URL e SUPABASE_ANON_KEY no Netlify.");
+          return;
+        }
+        sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) enterApp(session.user);
+
+        sb.auth.onAuthStateChange((_evt, session) => {
+          if (session) enterApp(session.user);
+          else {
+            $("appView").classList.add("hidden");
+            $("loginView").classList.remove("hidden");
+          }
+        });
+      } catch (err) {
+        showLoginError("Erro ao conectar com o servidor: " + err.message);
+      }
+    }
+
+    function showLoginError(msg) {
+      $("loginError").textContent = msg;
+      $("loginError").classList.remove("hidden");
+    }
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").classList.add("hidden");
+      if (!sb) return showLoginError("Supabase não inicializado.");
+      $("loginBtn").disabled = true;
+      $("loginBtn").textContent = "Entrando...";
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("loginEmail").value.trim(),
+        password: $("loginPass").value
+      });
+      $("loginBtn").disabled = false;
+      $("loginBtn").textContent = "Entrar no painel";
+      if (error) showLoginError("E-mail ou senha inválidos.");
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+    });
+
+    async function enterApp(user) {
+      $("userEmailLabel").textContent = user.email || "";
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      const now = new Date();
+      $("finMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      $("fData").value = now.toISOString().slice(0, 10);
+      await loadAll();
+    }
+
+    async function loadAll() {
+      await Promise.all([loadProducts(), loadOrders(), loadFinance()]);
+    }
+
+    /* TABS */
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["produtos", "estoque", "pedidos", "financeiro"].forEach(t => {
+          $("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    /* PRODUTOS */
+    async function loadProducts() {
+      const { data, error } = await sb.from("produtos").select("*").order("criado_em", { ascending: false });
+      if (error) return toast("Erro ao carregar produtos: " + error.message);
+      state.products = data || [];
+      renderProducts();
+      renderStock();
+    }
+
+    function totalStock(est) {
+      if (!est || typeof est !== "object") return 0;
+      return Object.values(est).reduce((s, v) => s + (Number(v) || 0), 0);
+    }
+
+    function renderProducts() {
+      const q = $("prodSearch").value.trim().toLowerCase();
+      const f = $("prodFilter").value;
+      const list = state.products.filter(p => {
+        if (f === "ativos" && !p.ativo) return false;
+        if (f === "ocultos" && p.ativo) return false;
+        if (!q) return true;
+        return `${p.nome} ${p.sku || ""} ${p.marca || ""} ${p.categoria || ""}`.toLowerCase().includes(q);
+      });
+      $("prodCount").textContent = list.length;
+      if (!list.length) {
+        $("prodList").innerHTML = `<div class="empty">Nenhuma peça encontrada. Clique em <strong>+ Nova peça</strong> para começar.</div>`;
+        return;
+      }
+      $("prodList").innerHTML = list.map(p => {
+        const est = p.estoque || {};
+        const total = totalStock(est);
+        const sizesTxt = Object.keys(est).length
+          ? Object.entries(est).map(([k, v]) => `${esc(k)}: ${v}`).join(" • ")
+          : "Sem estoque definido";
+        const hasPromo = p.preco_promocional && Number(p.preco_promocional) > 0 && Number(p.preco_promocional) < Number(p.preco);
+        const thumbHtml = p.imagem_url
+          ? `<img class="thumb" src="${esc(p.imagem_url)}" alt="" />`
+          : `<div class="thumb-empty">Sem foto</div>`;
+        return `
+          <div class="card">
+            ${thumbHtml}
+            <div class="card-body">
+              <div class="card-top">
+                <div>
+                  <div class="card-title">${esc(p.nome)}</div>
+                  <div class="card-sub">${[p.sku, p.marca, p.categoria].filter(Boolean).map(esc).join(" · ") || "Sem categoria"}</div>
+                </div>
+                <span class="badge ${p.ativo ? "badge-ok" : "badge-off"}">${p.ativo ? "Ativo" : "Oculto"}</span>
+              </div>
+              <div class="price-row">
+                <span>${money(hasPromo ? p.preco_promocional : p.preco)}</span>
+                ${hasPromo ? `<span class="price-old">${money(p.preco)}</span>` : ""}
+              </div>
+              <div class="card-sub" style="margin-top:5px;">Estoque (${total}): ${sizesTxt}</div>
+              <div class="actions">
+                <button class="btn btn-ghost btn-sm" onclick="openProdModal('${esc(p.id)}')">Editar</button>
+                <button class="btn btn-ghost btn-sm" onclick="toggleProdActive('${esc(p.id)}', ${!p.ativo})">${p.ativo ? "Ocultar" : "Ativar"}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteProd('${esc(p.id)}')">Excluir</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    $("prodSearch").addEventListener("input", renderProducts);
+    $("prodFilter").addEventListener("change", renderProducts);
+
+    /* ESTOQUE RÁPIDO */
+    function renderStock() {
+      const q = $("stockSearch").value.trim().toLowerCase();
+      const list = state.products.filter(p => !q || `${p.nome} ${p.sku || ""}`.toLowerCase().includes(q));
+      if (!list.length) {
+        $("stockList").innerHTML = `<div class="empty">Nenhuma peça cadastrada.</div>`;
+        return;
+      }
+      $("stockList").innerHTML = list.map(p => {
+        const est = p.estoque || {};
+        const entries = Object.entries(est);
+        return `
+          <div class="card">
+            <div class="card-body">
+              <div class="card-top">
+                <div class="card-title">${esc(p.nome)} <span style="color:var(--muted); font-weight:500; font-size:12.5px;">${esc(p.sku || "")}</span></div>
+                <button class="btn btn-ghost btn-sm" onclick="openProdModal('${esc(p.id)}')">+ Tamanho</button>
+              </div>
+              <div class="stock-pills">
+                ${entries.length ? entries.map(([sz, qty]) => `
+                  <div class="stock-pill">
+                    <span>Tam ${esc(sz)}</span>
+                    <button class="qty-btn" data-stock-id="${esc(p.id)}" data-stock-size="${esc(sz)}" data-delta="-1">−</button>
+                    <span style="min-width:18px; text-align:center;">${Number(qty) || 0}</span>
+                    <button class="qty-btn" data-stock-id="${esc(p.id)}" data-stock-size="${esc(sz)}" data-delta="1">+</button>
+                  </div>`).join("") : `<span class="card-sub">Sem tamanhos cadastrados — toque em "+ Tamanho".</span>`}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    $("stockSearch").addEventListener("input", renderStock);
+    $("stockList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-stock-id]");
+      if (!btn) return;
+      changeStock(btn.dataset.stockId, btn.dataset.stockSize, Number(btn.dataset.delta));
+    });
+
+    async function changeStock(id, size, delta) {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      const next = { ...(prod.estoque || {}) };
+      next[size] = Math.max(0, (Number(next[size]) || 0) + delta);
+      prod.estoque = next;
+      renderStock();
+      renderProducts();
+      const { error } = await sb.from("produtos").update({ estoque: next, atualizado_em: new Date().toISOString() }).eq("id", id);
+      if (error) {
+        toast("Erro ao atualizar estoque.");
+        loadProducts();
+      } else {
+        toast(`Estoque ${size}: ${next[size]}`);
+      }
+    }
+
+    /* MODAL PRODUTO */
+    function addSizeRow(name = "", qty = 1) {
+      const key = String(name).trim().toUpperCase().replace(/['"\\]/g, "");
+      if (!key) return;
+      const existing = [...$("sizesContainer").querySelectorAll(".size-row")].find(r => r.dataset.size === key);
+      if (existing) {
+        existing.querySelector("input").focus();
+        return;
+      }
+      const row = document.createElement("div");
+      row.className = "size-row";
+      row.dataset.size = key;
+      row.innerHTML = `
+        <span style="min-width:52px; font-weight:700; font-size:13.5px;">${esc(key)}</span>
+        <input class="input" type="number" min="0" value="${Number(qty) || 0}" style="max-width:110px;" />
+        <button type="button" class="btn btn-danger btn-sm">Remover</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => row.remove());
+      $("sizesContainer").appendChild(row);
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => addSizeRow(btn.dataset.size, 1));
+    });
+    $("addCustomSizeBtn").addEventListener("click", () => {
+      addSizeRow($("customSizeName").value, 1);
+      $("customSizeName").value = "";
+    });
+
+    $("pFile").addEventListener("change", () => {
+      const file = $("pFile").files[0];
+      if (!file) return;
+      $("pPreview").src = URL.createObjectURL(file);
+      $("pPreview").classList.remove("hidden");
+    });
+
+    $("pImgUrl").addEventListener("input", () => {
+      const u = $("pImgUrl").value.trim();
+      if (u) { $("pPreview").src = u; $("pPreview").classList.remove("hidden"); }
+      else $("pPreview").classList.add("hidden");
+    });
+
+    window.openProdModal = function (id = null) {
+      $("prodForm").reset();
+      $("sizesContainer").innerHTML = "";
+      $("pId").value = "";
+      $("pPreview").classList.add("hidden");
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        if (!p) return;
+        $("prodModalTitle").textContent = "Editar peça";
+        $("pId").value = p.id;
+        $("pNome").value = p.nome || "";
+        $("pSku").value = p.sku || "";
+        $("pMarca").value = p.marca || "";
+        $("pCategoria").value = p.categoria || "";
+        $("pPeso").value = p.peso_gramas || 300;
+        $("pPreco").value = p.preco != null ? String(p.preco).replace(".", ",") : "";
+        $("pPromo").value = p.preco_promocional != null ? String(p.preco_promocional).replace(".", ",") : "";
+        $("pImgUrl").value = p.imagem_url || "";
+        if (p.imagem_url) { $("pPreview").src = p.imagem_url; $("pPreview").classList.remove("hidden"); }
+        $("pDesc").value = p.descricao || "";
+        $("pAtivo").checked = p.ativo !== false;
+        Object.entries(p.estoque || {}).forEach(([k, v]) => addSizeRow(k, v));
+      } else {
+        $("prodModalTitle").textContent = "Nova peça";
+        $("pAtivo").checked = true;
+      }
+      $("prodModal").classList.remove("hidden");
+    };
+
+    $("newProdBtn").addEventListener("click", () => openProdModal(null));
+    $("closeProdModal").addEventListener("click", () => $("prodModal").classList.add("hidden"));
+
+    $("prodForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const preco = parseMoney($("pPreco").value);
+      if (isNaN(preco) || preco <= 0) return toast("Informe um preço válido.");
+      const promoRaw = $("pPromo").value.trim();
+      const preco_promocional = promoRaw ? parseMoney(promoRaw) : null;
+
+      $("saveProdBtn").disabled = true;
+      $("saveProdBtn").textContent = "Salvando...";
+
+      try {
+        let imagem_url = $("pImgUrl").value.trim() || null;
+        const file = $("pFile").files[0];
+        if (file) {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const path = `peca-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+          const { error: upErr } = await sb.storage.from("produtos").upload(path, file, { upsert: true });
+          if (upErr) throw upErr;
+          const { data: pub } = sb.storage.from("produtos").getPublicUrl(path);
+          imagem_url = pub.publicUrl;
+        }
+
+        const estoque = {};
+        $("sizesContainer").querySelectorAll(".size-row").forEach(row => {
+          estoque[row.dataset.size] = Math.max(0, parseInt(row.querySelector("input").value, 10) || 0);
+        });
+
+        const payload = {
+          nome: $("pNome").value.trim(),
+          sku: $("pSku").value.trim() || null,
+          marca: $("pMarca").value.trim() || null,
+          categoria: $("pCategoria").value.trim() || null,
+          peso_gramas: Math.max(50, parseInt($("pPeso").value, 10) || 300),
+          preco,
+          preco_promocional: Number.isFinite(preco_promocional) && preco_promocional > 0 ? preco_promocional : null,
+          imagem_url,
+          descricao: $("pDesc").value.trim() || null,
+          estoque,
+          ativo: $("pAtivo").checked,
+          atualizado_em: new Date().toISOString()
+        };
+
+        const id = $("pId").value;
+        const { error } = id
+          ? await sb.from("produtos").update(payload).eq("id", id)
+          : await sb.from("produtos").insert(payload);
+
+        if (error) throw error;
+        $("prodModal").classList.add("hidden");
+        toast(id ? "Peça atualizada!" : "Peça cadastrada!");
+        await loadProducts();
+      } catch (err) {
+        toast("Erro: " + err.message);
+      } finally {
+        $("saveProdBtn").disabled = false;
+        $("saveProdBtn").textContent = "Salvar peça";
+      }
+    });
+
+    window.toggleProdActive = async function (id, ativo) {
+      const { error } = await sb.from("produtos").update({ ativo, atualizado_em: new Date().toISOString() }).eq("id", id);
+      if (error) return toast("Erro ao alterar status.");
+      toast(ativo ? "Peça visível na loja." : "Peça ocultada.");
+      loadProducts();
+    };
+
+    window.deleteProd = async function (id) {
+      if (!confirm("Tem certeza que deseja excluir esta peça?")) return;
+      const { error } = await sb.from("produtos").delete().eq("id", id);
+      if (error) return toast("Erro ao excluir: " + error.message);
+      toast("Peça excluída.");
+      loadProducts();
+    };
+
+    /* PEDIDOS */
+    async function loadOrders() {
+      const { data, error } = await sb.from("pedidos").select("*").order("criado_em", { ascending: false });
+      if (error) return toast("Erro ao carregar pedidos.");
+      state.orders = data || [];
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const f = $("orderFilter").value;
+      const list = state.orders.filter(o => f === "todos" || o.status === f);
+      if (!list.length) {
+        $("ordersList").innerHTML = `<div class="empty">Nenhum pedido encontrado ainda.</div>`;
+        return;
+      }
+      const badgeMap = { pago: "badge-ok", enviado: "badge-ok", pendente: "badge-warn", cancelado: "badge-err" };
+      $("ordersList").innerHTML = list.map(o => {
+        const dt = new Date(o.criado_em).toLocaleString("pt-BR");
+        const itens = Array.isArray(o.itens) ? o.itens : [];
+        return `
+          <div class="card">
+            <div class="card-body">
+              <div class="card-top">
+                <div>
+                  <div class="card-title">${esc(o.cliente_nome || "Cliente")} · ${money(o.total)}</div>
+                  <div class="card-sub">${dt} ${o.cliente_telefone ? "· " + esc(o.cliente_telefone) : ""}</div>
+                </div>
+                <span class="badge ${badgeMap[o.status] || "badge-off"}">${esc(o.status)}</span>
+              </div>
+              <div class="card-sub" style="margin-top:8px;">
+                ${itens.map(i => `${i.qty || 1}x ${esc(i.name || i.nome)} ${i.size ? `(Tam ${esc(i.size)})` : ""}`).join("<br>")}
+              </div>
+              <div class="actions" style="align-items:center;">
+                <span style="font-size:12.5px; color:var(--muted);">Alterar status:</span>
+                <select class="select" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="updateOrderStatus('${esc(o.id)}', this.value)">
+                  ${["pendente", "pago", "enviado", "cancelado"].map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    $("orderFilter").addEventListener("change", renderOrders);
+
+    window.updateOrderStatus = async function (id, status) {
+      const { error } = await sb.from("pedidos").update({ status }).eq("id", id);
+      if (error) return toast("Erro ao atualizar pedido.");
+      toast("Status atualizado para " + status);
+      loadOrders();
+    };
+
+    /* FINANCEIRO */
+    async function loadFinance() {
+      const { data, error } = await sb.from("financeiro").select("*").order("data", { ascending: false }).order("criado_em", { ascending: false });
+      if (error) return toast("Erro ao carregar financeiro.");
+      state.finance = data || [];
+      renderFinance();
+    }
+
+    function renderFinance() {
+      const ym = $("finMonth").value;
+      const list = state.showAllFin || !ym
+        ? state.finance
+        : state.finance.filter(f => String(f.data || "").startsWith(ym));
+
+      const entradas = list.filter(i => i.tipo === "entrada").reduce((s, i) => s + Number(i.valor || 0), 0);
+      const saidas = list.filter(i => i.tipo === "saida").reduce((s, i) => s + Number(i.valor || 0), 0);
+      const saldo = entradas - saidas;
+
+      $("finEntradas").textContent = money(entradas);
+      $("finSaidas").textContent = money(saidas);
+      $("finSaldo").textContent = money(saldo);
+      $("finSaldo").className = "stat-value " + (saldo >= 0 ? "stat-green" : "stat-red");
+
+      if (!list.length) {
+        $("finList").innerHTML = `<div class="empty">Nenhum lançamento neste período.</div>`;
+        return;
+      }
+      $("finList").innerHTML = list.map(i => `
+        <div class="card">
+          <div class="card-body">
+            <div class="card-top">
+              <div>
+                <div class="card-title">${esc(i.descricao)}</div>
+                <div class="card-sub">${esc(i.data)} · ${esc(i.categoria || "Geral")}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800; color:${i.tipo === "entrada" ? "var(--green)" : "var(--red)"};">
+                  ${i.tipo === "entrada" ? "+" : "-"} ${money(i.valor)}
+                </div>
+                <button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="deleteFin('${esc(i.id)}')">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    $("finMonth").addEventListener("change", () => { state.showAllFin = false; renderFinance(); });
+    $("finAllBtn").addEventListener("click", () => {
+      state.showAllFin = !state.showAllFin;
+      $("finAllBtn").textContent = state.showAllFin ? "Filtrar por mês" : "Ver todos";
+      renderFinance();
+    });
+
+    $("newFinBtn").addEventListener("click", () => {
+      $("finForm").reset();
+      $("fData").value = new Date().toISOString().slice(0, 10);
+      $("finModal").classList.remove("hidden");
+    });
+    $("closeFinModal").addEventListener("click", () => $("finModal").classList.add("hidden"));
+
+    $("finForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const valor = parseMoney($("fValor").value);
+      if (isNaN(valor) || valor <= 0) return toast("Informe um valor válido.");
+      $("saveFinBtn").disabled = true;
+      const { error } = await sb.from("financeiro").insert({
+        tipo: $("fTipo").value,
+        data: $("fData").value,
+        descricao: $("fDesc").value.trim(),
+        categoria: $("fCat").value.trim() || "Geral",
+        valor
+      });
+      $("saveFinBtn").disabled = false;
+      if (error) return toast("Erro ao salvar: " + error.message);
+      $("finModal").classList.add("hidden");
+      toast("Lançamento registrado!");
+      loadFinance();
+    });
+
+    window.deleteFin = async function (id) {
+      if (!confirm("Excluir este lançamento?")) return;
+      const { error } = await sb.from("financeiro").delete().eq("id", id);
+      if (error) return toast("Erro ao excluir.");
+      toast("Lançamento removido.");
+      loadFinance();
+    };
+
+    init();
+  </script>
+</body>
+</html>
