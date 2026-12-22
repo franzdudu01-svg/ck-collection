@@ -15,6 +15,9 @@ exports.handler = async function (event) {
     mpPublicKey: process.env.MP_PUBLIC_KEY || "",
     mpEnabled: Boolean(process.env.MP_PUBLIC_KEY && process.env.MP_ACCESS_TOKEN),
     melhorEnvioEnabled: Boolean(process.env.MELHOR_ENVIO_TOKEN),
-    melhorEnvioSandbox: process.env.MELHOR_ENVIO_SANDBOX === "true"
+    melhorEnvioSandbox: process.env.MELHOR_ENVIO_SANDBOX === "true",
+    supabaseUrl: process.env.SUPABASE_URL || "",
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+    supabaseEnabled: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY)
   });
 };
