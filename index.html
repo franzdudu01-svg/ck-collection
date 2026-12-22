@@ -598,6 +598,21 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .price-old { font-size: 0.78rem; color: var(--text-muted); text-decoration: line-through; font-weight: 500; margin-right: 6px; }
+    .badge-chip.sold-out { background: rgba(65, 60, 56, 0.9); color: #fff; }
+    .opt-chip.out-of-stock { opacity: 0.42; text-decoration: line-through; }
+    .thumb-fallback-mini {
+      width: 68px; height: 82px; border-radius: 8px; background: var(--cream-deep);
+      color: var(--gold-dark); font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pd-img-fallback {
+      width: 100%; height: 100%; display: none; flex-direction: column;
+      align-items: center; justify-content: center; color: var(--gold-dark);
+      font-family: var(--font-serif); font-size: 2.2rem; font-weight: 700;
+    }
+    .pd-img-fallback span { font-family: var(--font-sans); font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-top: 6px; }
+
     /* ===== RESPONSIVE ===== */
     @media (min-width: 640px) {
       .brand-logo { width: 48px; height: 48px; }
@@ -852,6 +867,7 @@
           <div class="pd-gallery">
             <div class="pd-img-box" id="pdImgBox">
               <img id="pdMainImg" src="" alt="" referrerpolicy="no-referrer">
+              <div class="pd-img-fallback" id="pdImgFallback">CK<span>Sem foto cadastrada</span></div>
               <span class="zoom-hint" id="zoomHint">Toque para ampliar</span>
             </div>
             <div class="pd-thumbs" id="pdThumbs"></div>
@@ -1050,6 +1066,9 @@
   {"id":75,"sku":"CK-75","name":"Camiseta Masculina","category":"Masculino","brand":"","price":44.9,"sizes":["M"],"images":["https://i.ibb.co/4wJzfSQp/508-A8247-EA8-F-435-F-9-F93-250926-AC48-C3.png","https://i.ibb.co/HpbmZ251/87-CCEB4-A-8-A5-A-4-B0-E-9-F0-D-83-B093-CAFA8-E.png"],"imageLabels":["Frente","Verso"],"description":"Camiseta masculina adulta tamanho M. Confira os detalhes de frente e verso na galeria.","weightGrams":220}
 ];
 
+    // Catálogo dinâmico: começa com o fallback local e é substituído pelo Supabase assim que carrega
+    let CATALOG = PRODUCTS.map(p => ({ ...p, legacyId: p.id, originalPrice: null }));
+
     // =========================================================================
     // STATE
     // =========================================================================
@@ -1082,7 +1101,11 @@
         loaded: false,
         mpPublicKey: "",
         mpEnabled: false,
-        melhorEnvioEnabled: false
+        melhorEnvioEnabled: false,
+        supabaseUrl: "",
+        supabaseAnonKey: "",
+        supabaseEnabled: false,
+        catalogSource: "local"
       },
       // Shipping (Melhor Envio)
       cep: "",
@@ -1148,9 +1171,46 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
     }
-    function getProductById(id) { return PRODUCTS.find(p => p.id === id); }
+    function getProductById(id) {
+      if (id === undefined || id === null || id === "") return undefined;
+      const s = String(id);
+      return CATALOG.find(p => String(p.id) === s || (p.legacyId != null && String(p.legacyId) === s));
+    }
+    function isFavorite(p) {
+      if (!p) return false;
+      const pid = String(p.id);
+      const lid = p.legacyId != null ? String(p.legacyId) : null;
+      return state.favorites.some(f => String(f) === pid || (lid !== null && String(f) === lid));
+    }
+    function findStockKey(stockObj, size) {
+      if (!stockObj || typeof stockObj !== "object" || Array.isArray(stockObj)) return null;
+      const keys = Object.keys(stockObj);
+      if (keys.length === 0) return null;
+      const raw = String(size || "").trim();
+      if (!raw) return keys.length === 1 ? keys[0] : null;
+      if (Object.prototype.hasOwnProperty.call(stockObj, raw)) return raw;
+      const upper = raw.toUpperCase();
+      return keys.find(k => String(k).trim().toUpperCase() === upper) || null;
+    }
     function getSizeStock(p, size) {
-      return (p && p.stockBySize && p.stockBySize[size] !== undefined) ? p.stockBySize[size] : 99;
+      if (!p || !p.stockBySize) return 99;
+      const key = findStockKey(p.stockBySize, size);
+      if (key === null) return 99;
+      const n = Number(p.stockBySize[key]);
+      return Number.isFinite(n) ? n : 99;
+    }
+    function isProductSoldOut(p) {
+      if (!p || !p.stockBySize) return false;
+      const vals = Object.values(p.stockBySize).map(v => Number(v) || 0);
+      return vals.length > 0 && vals.every(v => v <= 0);
+    }
+    function getDisplayCategories() {
+      const cats = [...CATEGORIES_ORDER];
+      CATALOG.forEach(p => {
+        const c = String(p.category || "").trim();
+        if (c && !cats.includes(c)) cats.push(c);
+      });
+      return cats;
     }
     function getAvailableSizesForColor(p, color) {
       return (p.variants && color && p.variants[color]) ? p.variants[color] : (p.sizes || []);
@@ -1217,18 +1277,125 @@
     // =========================================================================
     // API CALLS (NETLIFY FUNCTIONS)
     // =========================================================================
+    function mapSupabaseProduct(row) {
+      const regular = Number(row.preco || 0);
+      const promo = Number(row.preco_promocional || 0);
+      const hasPromo = Number.isFinite(promo) && promo > 0 && promo < regular;
+      const effectivePrice = hasPromo ? promo : regular;
+
+      const imgs = [];
+      if (row.imagem_url) imgs.push(String(row.imagem_url).trim());
+      if (Array.isArray(row.imagens_extras)) {
+        row.imagens_extras.forEach(u => {
+          if (u && String(u).trim() && !imgs.includes(String(u).trim())) imgs.push(String(u).trim());
+        });
+      }
+
+      const rawStock = (row.estoque && typeof row.estoque === "object" && !Array.isArray(row.estoque))
+        ? row.estoque
+        : {};
+      const hasTrackedStock = Object.keys(rawStock).length > 0;
+      const rawSizes = Array.isArray(row.tamanhos) ? row.tamanhos.filter(Boolean).map(String) : [];
+      const sizes = hasTrackedStock
+        ? Object.keys(rawStock)
+        : (rawSizes.length ? rawSizes : ["U"]);
+
+      const rawVariants = (row.variantes && typeof row.variantes === "object" && !Array.isArray(row.variantes))
+        ? row.variantes
+        : {};
+      const variants = (!hasTrackedStock && Object.keys(rawVariants).length > 0) ? rawVariants : null;
+
+      const legacyId = row.codigo_legado != null ? Number(row.codigo_legado) : null;
+      const fallbackSku = legacyId != null
+        ? `CK-${String(legacyId).padStart(2, "0")}`
+        : `CK-${String(row.id || "").slice(0, 6).toUpperCase()}`;
+
+      return {
+        id: String(row.id),
+        legacyId,
+        sku: String(row.sku || fallbackSku).trim(),
+        name: String(row.nome || "Peça").trim(),
+        category: String(row.categoria || "").trim() || "Novidades",
+        brand: String(row.marca || "").trim(),
+        price: Number(effectivePrice.toFixed(2)),
+        originalPrice: hasPromo ? Number(regular.toFixed(2)) : null,
+        sizes,
+        stockBySize: hasTrackedStock ? rawStock : null,
+        variants,
+        images: imgs,
+        imageLabels: Array.isArray(row.labels_imagens) ? row.labels_imagens : [],
+        description: String(row.descricao || "").trim() || "Peça disponível na CK Collection. Escolha o tamanho e finalize sua compra direto no site.",
+        weightGrams: Math.max(50, Number(row.peso_gramas || 300)),
+        createdAt: row.criado_em || ""
+      };
+    }
+
+    async function loadProductsFromSupabase() {
+      const baseUrl = String(state.serverConfig.supabaseUrl || "")
+        .trim()
+        .replace(/\/+$/, "")
+        .replace(/\/rest\/v1$/i, "");
+      const anonKey = String(state.serverConfig.supabaseAnonKey || "").trim();
+      if (!baseUrl || !anonKey) return false;
+
+      try {
+        const headers = { "apikey": anonKey, "Accept": "application/json" };
+        if (!anonKey.startsWith("sb_")) headers["Authorization"] = `Bearer ${anonKey}`;
+        const res = await fetch(`${baseUrl}/rest/v1/produtos?select=*&ativo=eq.true`, {
+          headers,
+          cache: "no-store"
+        });
+        if (!res.ok) return false;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) return false;
+
+        rows.sort((a, b) => {
+          const aNew = a.codigo_legado == null;
+          const bNew = b.codigo_legado == null;
+          if (aNew && bNew) return String(b.criado_em || "").localeCompare(String(a.criado_em || ""));
+          if (aNew) return -1;
+          if (bNew) return 1;
+          return Number(a.codigo_legado) - Number(b.codigo_legado);
+        });
+
+        CATALOG = rows.map(mapSupabaseProduct);
+        state.serverConfig.catalogSource = "supabase";
+
+        const cats = getDisplayCategories();
+        if (!cats.includes(state.category)) state.category = "Todos";
+
+        initBranding();
+        populateFilterOptions();
+        renderCategories();
+        renderProducts();
+        updateCounts();
+        return true;
+      } catch (e) {
+        console.warn("Não foi possível carregar catálogo do Supabase:", e);
+        return false;
+      }
+    }
+
     async function loadServerConfig() {
       try {
-        const res = await fetch(`${STORE_CONFIG.apiBase}/config`);
+        let res = await fetch(`${STORE_CONFIG.apiBase}/config`, { cache: "no-store" });
+        if (!res.ok) res = await fetch("/.netlify/functions/config", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           state.serverConfig = {
+            ...state.serverConfig,
             loaded: true,
             mpPublicKey: data.mpPublicKey || "",
             mpEnabled: Boolean(data.mpEnabled),
-            melhorEnvioEnabled: Boolean(data.melhorEnvioEnabled)
+            melhorEnvioEnabled: Boolean(data.melhorEnvioEnabled),
+            supabaseUrl: data.supabaseUrl || "",
+            supabaseAnonKey: data.supabaseAnonKey || "",
+            supabaseEnabled: Boolean(data.supabaseEnabled || (data.supabaseUrl && data.supabaseAnonKey))
           };
           if (data.originCep) STORE_CONFIG.originCep = data.originCep;
+          if (state.serverConfig.supabaseEnabled) {
+            await loadProductsFromSupabase();
+          }
         }
       } catch (e) {
         state.serverConfig.loaded = false;
@@ -1260,7 +1427,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             cep: digits,
-            items: state.cart.map(i => ({ id: i.id, qty: i.qty, size: i.size, color: i.color }))
+            items: state.cart.map(i => { const p = getProductById(i.id); return { id: p ? p.id : i.id, sku: p ? p.sku : (i.sku || ""), qty: i.qty, size: i.size, color: i.color }; })
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -1301,53 +1468,70 @@
       if (STORE_CONFIG.logoUrl) {
         document.getElementById("brandLogoSlot").innerHTML = `<img src="${escapeHtml(STORE_CONFIG.logoUrl)}" alt="${escapeHtml(STORE_CONFIG.storeName)}" referrerpolicy="no-referrer">`;
       }
-      document.getElementById("heroTotalItems").textContent = PRODUCTS.length;
+      document.getElementById("heroTotalItems").textContent = CATALOG.length;
       const doubtWa = buildWaLink("Olá! Estou no site da CK Collection e gostaria de tirar uma dúvida.");
       document.getElementById("waFloatBtn").href = doubtWa;
       document.getElementById("footerWaLink").href = doubtWa;
       document.getElementById("footerWaLink").textContent = "Dúvidas no WhatsApp: " + STORE_CONFIG.whatsappDisplay;
 
       const showcase = document.getElementById("heroShowcase");
-      const feat = [getProductById(3), getProductById(11)].filter(Boolean);
+      let feat = [getProductById(3), getProductById(11)].filter(p => p && p.images && p.images.length > 0);
+      if (feat.length < 2) {
+        for (const cand of CATALOG) {
+          if (cand.images && cand.images.length > 0 && !feat.includes(cand)) feat.push(cand);
+          if (feat.length >= 2) break;
+        }
+      }
       showcase.innerHTML = feat.map(p => `
-        <div class="hero-mini-card" data-open-id="${p.id}">
+        <div class="hero-mini-card" data-open-id="${escapeHtml(p.id)}">
           <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
           <span>${escapeHtml(p.name)} • ${formatBRL(p.price)}</span>
         </div>
       `).join("");
       showcase.querySelectorAll("[data-open-id]").forEach(el => {
-        el.addEventListener("click", () => openProductModal(Number(el.dataset.openId)));
+        el.addEventListener("click", () => openProductModal(el.dataset.openId));
       });
     }
 
     function populateFilterOptions() {
+      const sizeSel = document.getElementById("sizeFilter");
+      const brandSel = document.getElementById("brandFilter");
+      sizeSel.innerHTML = '<option value="ALL">Tamanho: Todos</option>';
+      brandSel.innerHTML = '<option value="ALL">Marca: Todas</option>';
+
       const allSizes = new Set();
-      PRODUCTS.forEach(p => (p.sizes || []).forEach(s => allSizes.add(s)));
-      const alpha = ["PP", "P", "M", "G", "GG", "XG"];
+      CATALOG.forEach(p => (p.sizes || []).forEach(s => allSizes.add(s)));
+      const alpha = ["U", "PP", "P", "M", "G", "GG", "XG"];
       Array.from(allSizes).sort((a, b) => {
         const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
         if (na && nb) return Number(a) - Number(b);
         if (na) return -1;
         if (nb) return 1;
-        return alpha.indexOf(a) - alpha.indexOf(b);
+        const ia = alpha.indexOf(a), ib = alpha.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        return a.localeCompare(b, "pt-BR");
       }).forEach(s => {
         const opt = document.createElement("option");
         opt.value = s;
         opt.textContent = "Tam. " + s;
-        document.getElementById("sizeFilter").appendChild(opt);
+        sizeSel.appendChild(opt);
       });
+      if (state.size !== "ALL" && !allSizes.has(state.size)) state.size = "ALL";
+      sizeSel.value = state.size;
 
-      Array.from(new Set(PRODUCTS.map(p => p.brand).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "pt-BR"))
-        .forEach(b => {
-          const opt = document.createElement("option");
-          opt.value = b;
-          opt.textContent = b;
-          document.getElementById("brandFilter").appendChild(opt);
-        });
+      const brands = Array.from(new Set(CATALOG.map(p => p.brand).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+      brands.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        brandSel.appendChild(opt);
+      });
+      if (state.brand !== "ALL" && !brands.includes(state.brand)) state.brand = "ALL";
+      brandSel.value = state.brand;
 
       const footerCats = document.getElementById("footerCategories");
-      footerCats.innerHTML = CATEGORIES_ORDER.filter(c => c !== "Todos").map(c =>
+      footerCats.innerHTML = getDisplayCategories().filter(c => c !== "Todos").map(c =>
         `<li><button type="button" data-footer-cat="${escapeHtml(c)}">${escapeHtml(c)}</button></li>`
       ).join("");
       footerCats.querySelectorAll("[data-footer-cat]").forEach(btn => {
@@ -1363,8 +1547,8 @@
 
     function renderCategories() {
       const container = document.getElementById("categoryTabs");
-      container.innerHTML = CATEGORIES_ORDER.map(cat => {
-        const count = cat === "Todos" ? PRODUCTS.length : PRODUCTS.filter(p => p.category === cat).length;
+      container.innerHTML = getDisplayCategories().map(cat => {
+        const count = cat === "Todos" ? CATALOG.length : CATALOG.filter(p => p.category === cat).length;
         return `
           <button type="button" class="cat-pill ${state.category === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}" role="tab" aria-selected="${state.category === cat}">
             <span>${escapeHtml(cat)}</span>
@@ -1384,7 +1568,7 @@
 
     function getFilteredProducts() {
       const q = state.search.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      let list = PRODUCTS.filter(p => {
+      let list = CATALOG.filter(p => {
         if (state.category !== "Todos" && p.category !== state.category) return false;
         if (state.size !== "ALL" && !(p.sizes || []).includes(state.size)) return false;
         if (state.brand !== "ALL" && p.brand !== state.brand) return false;
@@ -1428,7 +1612,7 @@
               <div style="font-size:1.8rem;">🔎</div>
               <h4>Nenhuma peça encontrada</h4>
               <p>Tente ajustar o termo de busca, o tamanho ou limpar os filtros ativos.</p>
-              <button type="button" class="btn-outline" id="emptyResetBtn">Ver todas as ${PRODUCTS.length} peças</button>
+              <button type="button" class="btn-outline" id="emptyResetBtn">Ver todas as ${CATALOG.length} peças</button>
             </div>
           `;
           document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
@@ -1438,34 +1622,39 @@
 
       const slice = filtered.slice(0, state.visibleCount);
       grid.innerHTML = slice.map(p => {
-        const isFav = state.favorites.includes(p.id);
-        const lowStock = p.stockBySize && Object.values(p.stockBySize).some(v => v <= 2);
+        const fav = isFavorite(p);
+        const soldOut = isProductSoldOut(p);
+        const lowStock = !soldOut && p.stockBySize && Object.values(p.stockBySize).some(v => Number(v) > 0 && Number(v) <= 2);
         const colorsList = p.variants ? Object.keys(p.variants) : [];
+        const hasImg = p.images && p.images.length > 0;
+        const mediaInner = hasImg
+          ? `<img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="card-img" data-sku="${escapeHtml(p.sku)}">`
+          : `<div class="img-fallback">CK<span>${escapeHtml(p.sku || "Novo")} • Sem foto</span></div>`;
         return `
           <article class="product-card">
-            <div class="card-media" data-open-id="${p.id}">
-              <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="card-img" data-sku="${escapeHtml(p.sku)}">
+            <div class="card-media" data-open-id="${escapeHtml(p.id)}">
+              ${mediaInner}
               <div class="card-badges">
-                ${p.brand ? `<span class="badge-chip gold">${escapeHtml(p.brand)}</span>` : `<span class="badge-chip">${escapeHtml(p.sku)}</span>`}
-                ${lowStock ? `<span class="badge-chip alert">Últimas un.</span>` : ""}
+                ${p.brand ? `<span class="badge-chip gold">${escapeHtml(p.brand)}</span>` : `<span class="badge-chip">${escapeHtml(p.sku || "NOVO")}</span>`}
+                ${soldOut ? `<span class="badge-chip sold-out">Esgotado</span>` : (lowStock ? `<span class="badge-chip alert">Últimas un.</span>` : "")}
               </div>
-              <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav-id="${p.id}" aria-label="${isFav ? "Remover dos favoritos" : "Favoritar"}">
-                <svg viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <button type="button" class="fav-btn ${fav ? "active" : ""}" data-fav-id="${escapeHtml(p.id)}" aria-label="${fav ? "Remover dos favoritos" : "Favoritar"}">
+                <svg viewBox="0 0 24 24" fill="${fav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               </button>
-              ${p.images.length > 1 ? `<span class="photo-count-badge">${p.images.length} fotos</span>` : ""}
+              ${p.images && p.images.length > 1 ? `<span class="photo-count-badge">${p.images.length} fotos</span>` : ""}
             </div>
             <div class="card-body">
-              <div class="card-eyebrow"><span>${escapeHtml(p.category)}</span><span>${escapeHtml(p.sku)}</span></div>
-              <h4 class="card-title" data-open-id="${p.id}">${escapeHtml(p.name)}</h4>
+              <div class="card-eyebrow"><span>${escapeHtml(p.category)}</span><span>${escapeHtml(p.sku || "")}</span></div>
+              <h4 class="card-title" data-open-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</h4>
               <div class="card-sizes">${(p.sizes || []).map(s => `<span class="size-mini">Tam ${escapeHtml(s)}</span>`).join("")}</div>
               ${colorsList.length ? `<div class="color-hint">Cores: ${escapeHtml(colorsList.join(", "))}</div>` : ""}
               <div class="card-pricing">
-                <div class="card-price">${formatBRL(p.price)}</div>
+                <div class="card-price">${p.originalPrice ? `<span class="price-old">${formatBRL(p.originalPrice)}</span>` : ""}${formatBRL(p.price)}</div>
                 <div class="card-pix">${formatBRL(pixPrice(p.price))} no Pix (5% OFF)</div>
                 <div class="card-installment">ou até ${STORE_CONFIG.installmentsMax}x de ${formatBRL(p.price / STORE_CONFIG.installmentsMax)} s/ juros</div>
               </div>
               <div class="card-actions">
-                <button type="button" class="btn-buy" data-open-id="${p.id}">Ver &amp; Comprar</button>
+                <button type="button" class="btn-buy" data-open-id="${escapeHtml(p.id)}">${soldOut ? "Ver Detalhes" : "Ver &amp; Comprar"}</button>
               </div>
             </div>
           </article>
@@ -1473,7 +1662,7 @@
       }).join("");
 
       grid.querySelectorAll("[data-open-id]").forEach(el => {
-        el.addEventListener("click", () => openProductModal(Number(el.dataset.openId)));
+        el.addEventListener("click", () => openProductModal(el.dataset.openId));
       });
       grid.querySelectorAll("img.card-img").forEach(img => {
         img.addEventListener("error", () => {
@@ -1486,7 +1675,7 @@
       grid.querySelectorAll("[data-fav-id]").forEach(btn => {
         btn.addEventListener("click", e => {
           e.stopPropagation();
-          toggleFavorite(Number(btn.dataset.favId));
+          toggleFavorite(btn.dataset.favId);
         });
       });
 
@@ -1523,9 +1712,12 @@
     // FAVORITES
     // =========================================================================
     function toggleFavorite(id) {
-      const idx = state.favorites.indexOf(id);
+      const prod = getProductById(id);
+      const targetId = prod ? String(prod.id) : String(id);
+      const legacyId = prod && prod.legacyId != null ? String(prod.legacyId) : null;
+      const idx = state.favorites.findIndex(f => String(f) === targetId || (legacyId !== null && String(f) === legacyId));
       if (idx >= 0) { state.favorites.splice(idx, 1); showToast("Removido dos favoritos"); }
-      else { state.favorites.push(id); showToast("Salvo nos favoritos ♥"); }
+      else { state.favorites.push(targetId); showToast("Salvo nos favoritos ♥"); }
       safeSet("ck_favs_v3", state.favorites);
       updateCounts();
       renderProducts();
@@ -1541,26 +1733,29 @@
       el.innerHTML = state.favorites.map(id => {
         const p = getProductById(id);
         if (!p) return "";
+        const imgHtml = (p.images && p.images.length > 0)
+          ? `<img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">`
+          : `<div class="thumb-fallback-mini">CK</div>`;
         return `
           <div class="cart-item">
-            <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
+            ${imgHtml}
             <div>
               <div class="cart-item-title">${escapeHtml(p.name)}</div>
               <div class="cart-item-meta">${escapeHtml(p.category)} • ${formatBRL(p.price)}</div>
-              <button type="button" class="btn-dark-sm" data-fav-open="${p.id}">Ver &amp; Escolher</button>
+              <button type="button" class="btn-dark-sm" data-fav-open="${escapeHtml(p.id)}">Ver &amp; Escolher</button>
             </div>
-            <div class="cart-item-side"><button type="button" class="cart-remove" data-fav-del="${p.id}">Remover</button></div>
+            <div class="cart-item-side"><button type="button" class="cart-remove" data-fav-del="${escapeHtml(p.id)}">Remover</button></div>
           </div>
         `;
       }).join("");
       el.querySelectorAll("[data-fav-open]").forEach(btn => {
         btn.addEventListener("click", () => {
           document.getElementById("favDrawer").classList.remove("open");
-          openProductModal(Number(btn.dataset.favOpen));
+          openProductModal(btn.dataset.favOpen);
         });
       });
       el.querySelectorAll("[data-fav-del]").forEach(btn => {
-        btn.addEventListener("click", () => toggleFavorite(Number(btn.dataset.favDel)));
+        btn.addEventListener("click", () => toggleFavorite(btn.dataset.favDel));
       });
     }
 
@@ -1575,15 +1770,16 @@
       const colorKeys = p.variants ? Object.keys(p.variants) : [];
       state.activeColor = colorKeys.length ? colorKeys[0] : null;
       const avail = getAvailableSizesForColor(p, state.activeColor);
-      state.activeSize = avail[0] || "";
+      const firstAvail = avail.find(s => getSizeStock(p, s) > 0);
+      state.activeSize = firstAvail || avail[0] || "";
 
       document.getElementById("pdSkuRow").innerHTML = `
         <span>${escapeHtml(p.category)}</span>
         ${p.brand ? `<span class="dot">•</span><span>${escapeHtml(p.brand)}</span>` : ""}
-        <span class="dot">•</span><span>Ref. ${escapeHtml(p.sku)}</span>
+        ${p.sku ? `<span class="dot">•</span><span>Ref. ${escapeHtml(p.sku)}</span>` : ""}
       `;
       document.getElementById("pdTitle").textContent = p.name;
-      document.getElementById("pdPrice").textContent = formatBRL(p.price);
+      document.getElementById("pdPrice").innerHTML = `${p.originalPrice ? `<span class="price-old" style="font-size:1.05rem;">${formatBRL(p.originalPrice)}</span>` : ""}${formatBRL(p.price)}`;
       document.getElementById("pdPix").textContent = `${formatBRL(pixPrice(p.price))} no Pix (5% OFF)`;
       document.getElementById("pdInstallment").textContent = `ou até ${STORE_CONFIG.installmentsMax}x de ${formatBRL(p.price / STORE_CONFIG.installmentsMax)} sem juros no cartão`;
       document.getElementById("pdDesc").textContent = p.description;
@@ -1602,11 +1798,25 @@
     function renderPdGallery() {
       const p = state.activeProduct;
       const mainImg = document.getElementById("pdMainImg");
-      mainImg.src = p.images[state.activeImgIndex] || p.images[0];
+      const fallback = document.getElementById("pdImgFallback");
+      const zoomHint = document.getElementById("zoomHint");
+      const thumbs = document.getElementById("pdThumbs");
+      const imgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+      if (imgs.length === 0) {
+        mainImg.style.display = "none";
+        zoomHint.style.display = "none";
+        fallback.style.display = "flex";
+        fallback.innerHTML = `CK<span>${escapeHtml(p.sku || "Peça")} • Sem foto cadastrada</span>`;
+        thumbs.innerHTML = "";
+        return;
+      }
+      fallback.style.display = "none";
+      mainImg.style.display = "block";
+      zoomHint.style.display = "inline-block";
+      mainImg.src = imgs[state.activeImgIndex] || imgs[0];
       mainImg.alt = p.name;
       mainImg.style.transformOrigin = "center center";
-      const thumbs = document.getElementById("pdThumbs");
-      if (p.images.length > 1) {
+      if (imgs.length > 1) {
         thumbs.innerHTML = p.images.map((url, idx) => `
           <button type="button" class="pd-thumb ${idx === state.activeImgIndex ? "active" : ""}" data-thumb-idx="${idx}">
             <img src="${escapeHtml(url)}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
@@ -1646,9 +1856,10 @@
       const p = state.activeProduct;
       const avail = getAvailableSizesForColor(p, state.activeColor);
       const el = document.getElementById("pdSizeChips");
-      el.innerHTML = avail.map(s =>
-        `<button type="button" class="opt-chip ${s === state.activeSize ? "selected" : ""}" data-size="${escapeHtml(s)}">${escapeHtml(s)}</button>`
-      ).join("");
+      el.innerHTML = avail.map(s => {
+        const st = getSizeStock(p, s);
+        return `<button type="button" class="opt-chip ${s === state.activeSize ? "selected" : ""} ${st <= 0 ? "out-of-stock" : ""}" data-size="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
+      }).join("");
       el.querySelectorAll("[data-size]").forEach(btn => {
         btn.addEventListener("click", () => {
           state.activeSize = btn.dataset.size;
@@ -1657,14 +1868,27 @@
         });
       });
       const stockNote = document.getElementById("pdStockNote");
+      const buyBtn = document.getElementById("pdBuyNowBtn");
+      const addBtn = document.getElementById("pdAddCartBtn");
       const stock = getSizeStock(p, state.activeSize);
-      if (stock < 99) {
+      if (stock <= 0) {
         stockNote.style.display = "block";
-        stockNote.textContent = stock === 1
-          ? `Atenção: apenas 1 unidade disponível no tamanho ${state.activeSize}.`
-          : `Estoque disponível no tamanho ${state.activeSize}: ${stock} unidades.`;
+        stockNote.textContent = `Tamanho ${state.activeSize} esgotado no momento.`;
+        buyBtn.disabled = true;
+        buyBtn.textContent = "Tamanho Esgotado";
+        addBtn.disabled = true;
       } else {
-        stockNote.style.display = "none";
+        buyBtn.disabled = false;
+        buyBtn.textContent = "Comprar Agora no Site →";
+        addBtn.disabled = false;
+        if (stock < 99) {
+          stockNote.style.display = "block";
+          stockNote.textContent = stock === 1
+            ? `Atenção: apenas 1 unidade disponível no tamanho ${state.activeSize}.`
+            : `Estoque disponível no tamanho ${state.activeSize}: ${stock} unidades.`;
+        } else {
+          stockNote.style.display = "none";
+        }
       }
     }
 
@@ -1683,7 +1907,16 @@
     // =========================================================================
     function addToCart(product, color, size, goCheckout) {
       const maxStock = getSizeStock(product, size);
-      const existing = state.cart.find(i => i.id === product.id && i.color === (color || "") && i.size === (size || ""));
+      if (maxStock <= 0) {
+        showToast("Este tamanho está esgotado no momento.");
+        return;
+      }
+      const pid = String(product.id);
+      const lid = product.legacyId != null ? String(product.legacyId) : null;
+      const existing = state.cart.find(i =>
+        (String(i.id) === pid || (lid !== null && String(i.id) === lid))
+        && i.color === (color || "") && i.size === (size || "")
+      );
       if (existing) {
         if (existing.qty >= maxStock) {
           showToast(`Limite de estoque atingido (${maxStock} un.)`);
@@ -1692,7 +1925,7 @@
         }
         existing.qty += 1;
       } else {
-        state.cart.push({ id: product.id, color: color || "", size: size || "", qty: 1 });
+        state.cart.push({ id: product.id, sku: product.sku || "", color: color || "", size: size || "", qty: 1 });
       }
       safeSet("ck_cart_v3", state.cart);
       updateCounts();
@@ -1781,7 +2014,7 @@
         const meta = [p.sku, item.color ? "Cor: " + item.color : "", item.size ? "Tam " + item.size : ""].filter(Boolean).join(" • ");
         return `
           <div class="cart-item">
-            <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">
+            ${(p.images && p.images.length > 0) ? `<img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer">` : `<div class="thumb-fallback-mini">CK</div>`}
             <div>
               <div class="cart-item-title">${escapeHtml(p.name)}</div>
               <div class="cart-item-meta">${escapeHtml(meta)}</div>
@@ -2162,7 +2395,7 @@
       return {
         method,
         coupon: state.couponApplied,
-        items: state.cart.map(i => ({ id: i.id, qty: i.qty, size: i.size, color: i.color })),
+        items: state.cart.map(i => { const p = getProductById(i.id); return { id: p ? p.id : i.id, sku: p ? p.sku : (i.sku || ""), qty: i.qty, size: i.size, color: i.color }; }),
         shipping: ship ? { id: ship.id, serviceId: ship.serviceId, name: ship.name, cost: ship.cost } : null,
         customer: {
           name: state.ckCustomer.name.trim(),
@@ -2416,6 +2649,9 @@
       updateCounts();
       state.ckStep = 3;
       renderCheckoutStep();
+      if (orderInfo && orderInfo.status === "approved" && state.serverConfig.supabaseEnabled) {
+        setTimeout(() => loadProductsFromSupabase(), 1200);
+      }
     }
 
     // --- STEP 3: PEDIDO CONFIRMADO ---
