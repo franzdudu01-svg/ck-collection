@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Prévia de Vídeo 9:16 — CK Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FAF7F2;
+      --cream-soft: #FFFDF9;
+      --cream-deep: #F1EADE;
+      --sand: #E6DCCA;
+      --graphite: #171513;
+      --graphite-dark: #100E0C;
+      --graphite-card: #221E1A;
+      --gold: #C49A4B;
+      --gold-dark: #9D762D;
+      --gold-light: #E2C581;
+      --green: #16804A;
+      --green-bright: #22C55E;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0B0A09;
+      color: var(--cream-soft);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Wrapper centers 9:16 on desktop and goes full-bleed on phones */
+    .viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 25%, #231D15 0%, #090807 75%);
+    }
+
+    .stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      background: var(--graphite-dark);
+      overflow: hidden;
+      container-type: inline-size;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
+    }
+
+    @media (max-width: 520px) and (orientation: portrait) {
+      .stage {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+      }
+    }
+
+    /* Film grain texture overlay */
+    .grain {
+      position: absolute;
+      inset: -20%;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Ultra-thin story progress bar */
+    .progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .stage.playing .progress-bar { opacity: 1; }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+    }
+
+    /* Discreet top corner watermark during scenes 2-4 */
+    .corner-brand {
+      position: absolute;
+      top: max(18px, 3.8cqw);
+      left: 5cqw;
+      right: 5cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .stage.show-wm .corner-brand { opacity: 1; }
+    .wm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2cqw;
+      padding: 1.5cqw 3cqw 1.5cqw 1.7cqw;
+      border-radius: 999px;
+      background: rgba(23, 21, 19, 0.72);
+      border: 1px solid rgba(226, 197, 129, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .wm-dot {
+      width: 6.2cqw;
+      height: 6.2cqw;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--graphite);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 3cqw;
+    }
+    .wm-text {
+      font-size: 2.55cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream-soft);
+    }
+    .wm-right {
+      font-size: 2.4cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 1.4cqw 2.8cqw;
+      border-radius: 999px;
+      background: rgba(196, 154, 75, 0.92);
+      color: var(--graphite);
+    }
+
+    /* ===== SCENES BASE ===== */
+    .scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity, clip-path;
+    }
+    .scene.active {
+      opacity: 1;
+      z-index: 10;
+    }
+    .scene.prev {
+      opacity: 1;
+      z-index: 5;
+    }
+
+    /* Masked kinetic line reveal */
+    .mask-line {
+      overflow: hidden;
+      display: block;
+    }
+    .mask-inner {
+      display: block;
+      transform: translateY(115%) rotate(1.5deg);
+      opacity: 0;
+      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    }
+    .scene.active .mask-inner {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+    .d1 { transition-delay: 0.08s !important; }
+    .d2 { transition-delay: 0.2s !important; }
+    .d3 { transition-delay: 0.34s !important; }
+    .d4 { transition-delay: 0.48s !important; }
+    .d5 { transition-delay: 0.62s !important; }
+
+    /* ===== SCENE 1: KINETIC HOOK ===== */
+    .s1 {
+      background:
+        radial-gradient(circle at 80% 18%, rgba(196, 154, 75, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(157, 118, 45, 0.26) 0%, transparent 50%),
+        linear-gradient(155deg, #1E1A16 0%, #12100E 55%, #1A1510 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12cqw 7cqw;
+    }
+    .s1-bg-strips {
+      position: absolute;
+      inset: -6%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5cqw;
+      opacity: 0.22;
+      filter: grayscale(18%) blur(1px);
+      transform: rotate(-6deg) scale(1.08);
+    }
+    .s1-bg-col {
+      border-radius: 3.5cqw;
+      overflow: hidden;
+      height: 100%;
+    }
+    .s1-bg-col img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.12);
+      transition: transform 3.2s linear;
+    }
+    .s1.active .s1-bg-col:nth-child(1) img { transform: scale(1.02) translateY(-2%); }
+    .s1.active .s1-bg-col:nth-child(2) img { transform: scale(1.18) translateY(2%); }
+    .s1.active .s1-bg-col:nth-child(3) img { transform: scale(1.04) translateY(-1.5%); }
+    .s1-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(16, 14, 12, 0.52) 0%, rgba(16, 14, 12, 0.9) 76%);
+    }
+    .s1-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4.5cqw;
+    }
+    .s1-ring {
+      position: relative;
+      width: 18cqw;
+      height: 18cqw;
+      border-radius: 50%;
+      padding: 0.9cqw;
+      box-shadow: 0 0 42px rgba(196, 154, 75, 0.42);
+      transform: scale(0.5);
+      opacity: 0;
+      transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    }
+    .s1-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--gold-light), var(--gold-dark), rgba(226, 197, 129, 0.25), var(--gold-light));
+      animation: slowSpin 6.5s linear infinite;
+    }
+    .s1.active .s1-ring {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .s1-ring-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--cream-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-dark);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 7.4cqw;
+      letter-spacing: -0.05em;
+    }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+
+    .s1-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 2cqw;
+      padding: 1.8cqw 3.8cqw;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 197, 129, 0.5);
+      background: rgba(196, 154, 75, 0.16);
+      color: var(--gold-light);
+      font-size: 2.7cqw;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateX(-18px);
+      transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+    }
+    .s1.active .s1-eyebrow { opacity: 1; transform: translateX(0); }
+
+    .s1-headline {
+      font-size: 11.4cqw;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      color: var(--cream-soft);
+    }
+    .s1-headline em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 13.8cqw;
+      color: var(--gold-light);
+      letter-spacing: -0.02em;
+      line-height: 0.92;
+    }
+    .s1-underline {
+      width: 0%;
+      height: 1cqw;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+      margin-top: 1cqw;
+      transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.58s;
+    }
+    .s1.active .s1-underline { width: 58%; }
+
+    .s1-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2cqw;
+      margin-top: 2cqw;
+    }
+    .s1-pill {
+      padding: 1.7cqw 3.4cqw;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.09);
+      border: 1px solid rgba(255, 253, 249, 0.24);
+      font-size: 2.85cqw;
+      font-weight: 600;
+      color: var(--cream-soft);
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .s1.active .s1-pill { opacity: 1; transform: translateY(0) scale(1); }
+    .s1.active .s1-pill:nth-child(1) { transition-delay: 0.62s; }
+    .s1.active .s1-pill:nth-child(2) { transition-delay: 0.72s; }
+    .s1.active .s1-pill:nth-child(3) { transition-delay: 0.82s; }
+    .s1.active .s1-pill:nth-child(4) { transition-delay: 0.92s; }
+
+    /* ===== SCENE 2: HERO PRODUCT SHOWCASE (CREAM WIPE) ===== */
+    .s2 {
+      background:
+        radial-gradient(circle at 85% 12%, rgba(196, 154, 75, 0.24) 0%, transparent 45%),
+        linear-gradient(180deg, #FAF7F2 0%, #F1EADE 100%);
+      color: var(--graphite);
+      display: flex;
+      flex-direction: column;
+      padding: 17cqw 6cqw 8cqw;
+      clip-path: inset(100% 0 0 0);
+      transition: clip-path 0.56s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .s2.active {
+      clip-path: inset(0 0 0 0);
+    }
+    .s2-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(196, 154, 75, 0.08) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(196, 154, 75, 0.08) 1px, transparent 1px);
+      background-size: 9cqw 9cqw;
+      pointer-events: none;
+    }
+    .s2-head {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      margin-bottom: 4cqw;
+    }
+    .s2-eyebrow {
+      font-size: 2.65cqw;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold-dark);
+      text-transform: uppercase;
+    }
+    .s2-title {
+      font-family: var(--font-serif);
+      font-size: 8.6cqw;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--graphite);
+      margin-top: 1.2cqw;
+    }
+    .s2-card-stage {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-look {
+      position: absolute;
+      width: 100%;
+      max-width: 82cqw;
+      background: #FFFDF9;
+      border: 1.5px solid rgba(196, 154, 75, 0.42);
+      border-radius: 5.5cqw;
+      padding: 2.6cqw;
+      box-shadow: 0 24px 60px rgba(23, 21, 19, 0.16);
+      opacity: 0;
+      transform: translateX(18%) scale(0.92) rotate(2deg);
+      transition: all 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-look.current {
+      opacity: 1;
+      transform: translateX(0) scale(1) rotate(0deg);
+      z-index: 4;
+    }
+    .hero-look.exit {
+      opacity: 0;
+      transform: translateX(-22%) scale(0.92) rotate(-2deg);
+      z-index: 2;
+    }
+    .hero-look-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 4cqw;
+      overflow: hidden;
+      background: var(--cream-deep);
+    }
+    .hero-look-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transform: scale(1.0);
+      transition: transform 1.6s ease-out;
+    }
+    .hero-look.current .hero-look-media img {
+      transform: scale(1.07);
+    }
+    .hero-look-tag {
+      position: absolute;
+      top: 3cqw;
+      left: 3cqw;
+      padding: 1.5cqw 3.4cqw;
+      border-radius: 999px;
+      background: rgba(196, 154, 75, 0.96);
+      color: var(--graphite);
+      font-size: 2.6cqw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .hero-look-size {
+      position: absolute;
+      top: 3cqw;
+      right: 3cqw;
+      padding: 1.5cqw 3.2cqw;
+      border-radius: 999px;
+      background: rgba(23, 21, 19, 0.8);
+      color: var(--cream-soft);
+      font-size: 2.55cqw;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .hero-look-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3cqw;
+      padding: 3.2cqw 1.8cqw 1.2cqw;
+    }
+    .hero-look-name {
+      font-size: 4.1cqw;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--graphite);
+    }
+    .hero-look-sku {
+      font-size: 2.5cqw;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-top: 0.6cqw;
+      letter-spacing: 0.06em;
+    }
+    .hero-look-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .hero-look-price strong {
+      display: block;
+      font-size: 5.3cqw;
+      font-weight: 800;
+      color: var(--graphite);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .hero-look-price span {
+      display: inline-block;
+      margin-top: 1cqw;
+      padding: 0.8cqw 2cqw;
+      border-radius: 999px;
+      background: #E8F6EE;
+      color: var(--green);
+      font-size: 2.4cqw;
+      font-weight: 800;
+    }
+
+    /* Dots indicator for the 3 flashes */
+    .s2-dots {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      gap: 2cqw;
+      margin-top: 3cqw;
+    }
+    .s2-dot {
+      width: 2.2cqw;
+      height: 2.2cqw;
+      border-radius: 999px;
+      background: rgba(23, 21, 19, 0.22);
+      transition: all 0.3s ease;
+    }
+    .s2-dot.on {
+      width: 7.5cqw;
+      background: var(--gold-dark);
+    }
+
+    /* ===== SCENE 3: 2x2 MASONRY MOSAIC (DARK WIPE) ===== */
+    .s3 {
+      background:
+        radial-gradient(circle at 20% 22%, rgba(196, 154, 75, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 80% 82%, rgba(196, 154, 75, 0.16) 0%, transparent 50%),
+        #141210;
+      display: flex;
+      flex-direction: column;
+      padding: 16cqw 5cqw 7cqw;
+      clip-path: inset(0 0 0 100%);
+      transition: clip-path 0.52s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .s3.active { clip-path: inset(0 0 0 0); }
+    .s3-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3cqw;
+      margin-bottom: 4cqw;
+    }
+    .s3-eyebrow {
+      font-size: 2.55cqw;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+    .s3-title {
+      font-family: var(--font-serif);
+      font-size: 8.2cqw;
+      font-weight: 700;
+      color: var(--cream-soft);
+      line-height: 1;
+      margin-top: 1cqw;
+    }
+    .s3-counter {
+      text-align: right;
+      flex-shrink: 0;
+      padding: 2cqw 3.4cqw;
+      border-radius: 3.5cqw;
+      background: rgba(196, 154, 75, 0.15);
+      border: 1px solid rgba(226, 197, 129, 0.42);
+    }
+    .s3-counter strong {
+      display: block;
+      font-size: 6.4cqw;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+    .s3-counter span {
+      font-size: 2.1cqw;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(250, 247, 242, 0.78);
+    }
+    .s3-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 3cqw;
+      min-height: 0;
+    }
+    .tile {
+      position: relative;
+      border-radius: 4cqw;
+      overflow: hidden;
+      border: 1px solid rgba(226, 197, 129, 0.28);
+      background: var(--graphite-card);
+      opacity: 0;
+      transform: translateY(28px) scale(0.9);
+      transition: all 0.58s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .s3.active .tile { opacity: 1; transform: translateY(0) scale(1); }
+    .s3.active .tile:nth-child(1) { transition-delay: 0.18s; }
+    .s3.active .tile:nth-child(2) { transition-delay: 0.30s; }
+    .s3.active .tile:nth-child(3) { transition-delay: 0.42s; }
+    .s3.active .tile:nth-child(4) { transition-delay: 0.54s; }
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 3s ease-out;
+    }
+    .s3.active .tile img { transform: scale(1.08); }
+    .tile-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(16, 14, 12, 0.88) 100%);
+    }
+    .tile-badge {
+      position: absolute;
+      top: 2.2cqw;
+      left: 2.2cqw;
+      padding: 1cqw 2.4cqw;
+      border-radius: 999px;
+      background: rgba(196, 154, 75, 0.94);
+      color: var(--graphite);
+      font-size: 2.1cqw;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .tile-meta {
+      position: absolute;
+      left: 2.6cqw;
+      right: 2.6cqw;
+      bottom: 2.6cqw;
+    }
+    .tile-name {
+      font-size: 3.1cqw;
+      font-weight: 700;
+      color: var(--cream-soft);
+      line-height: 1.15;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tile-price {
+      font-size: 3.6cqw;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-top: 0.5cqw;
+    }
+
+    /* ===== SCENE 4: BENEFITS & LIVE CHECKOUT MATH ===== */
+    .s4 {
+      background: linear-gradient(160deg, #FBF4E4 0%, #EFE2C5 52%, #E8D5AA 100%);
+      color: var(--graphite);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 17cqw 6cqw 10cqw;
+      gap: 4.2cqw;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.52s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .s4.active { clip-path: inset(0 0 0 0); }
+    .s4-head { text-align: center; }
+    .s4-eyebrow {
+      font-size: 2.7cqw;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--gold-dark);
+      text-transform: uppercase;
+    }
+    .s4-title {
+      font-family: var(--font-serif);
+      font-size: 9.2cqw;
+      font-weight: 700;
+      line-height: 0.98;
+      margin-top: 1.2cqw;
+    }
+    .s4-benefits {
+      display: grid;
+      gap: 2.5cqw;
+    }
+    .b-card {
+      display: flex;
+      align-items: center;
+      gap: 3.5cqw;
+      padding: 3.2cqw 4cqw;
+      border-radius: 4cqw;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1.5px solid rgba(196, 154, 75, 0.38);
+      box-shadow: 0 12px 28px rgba(23, 21, 19, 0.08);
+      opacity: 0;
+      transform: translateX(-26px) scale(0.95);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .s4.active .b-card { opacity: 1; transform: translateX(0) scale(1); }
+    .s4.active .b-card:nth-child(1) { transition-delay: 0.16s; }
+    .s4.active .b-card:nth-child(2) { transition-delay: 0.30s; }
+    .s4.active .b-card:nth-child(3) { transition-delay: 0.44s; }
+    .s4.active .b-card:nth-child(4) { transition-delay: 0.58s; }
+    .b-icon {
+      width: 11cqw;
+      height: 11cqw;
+      border-radius: 3cqw;
+      background: var(--graphite);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5cqw;
+      flex-shrink: 0;
+    }
+    .b-card strong {
+      display: block;
+      font-size: 4.1cqw;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--graphite);
+    }
+    .b-card span {
+      font-size: 2.8cqw;
+      font-weight: 600;
+      color: #5C544A;
+    }
+    .deal-box {
+      display: flex;
+      align-items: center;
+      gap: 3.4cqw;
+      padding: 3.2cqw;
+      border-radius: 4.5cqw;
+      background: var(--graphite);
+      color: var(--cream-soft);
+      border: 1.5px solid rgba(226, 197, 129, 0.52);
+      box-shadow: 0 18px 40px rgba(23, 21, 19, 0.25);
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      transition: all 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.72s;
+    }
+    .s4.active .deal-box { opacity: 1; transform: translateY(0) scale(1); }
+    .deal-thumb {
+      width: 18cqw;
+      height: 22cqw;
+      border-radius: 2.8cqw;
+      object-fit: cover;
+      object-position: center top;
+      flex-shrink: 0;
+      border: 1px solid rgba(226, 197, 129, 0.4);
+    }
+    .deal-info { flex: 1; min-width: 0; }
+    .deal-label {
+      font-size: 2.25cqw;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+    .deal-name {
+      font-size: 3.4cqw;
+      font-weight: 700;
+      margin: 0.6cqw 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deal-math {
+      display: flex;
+      align-items: baseline;
+      gap: 2cqw;
+      flex-wrap: wrap;
+    }
+    .deal-old {
+      font-size: 3cqw;
+      color: rgba(250, 247, 242, 0.56);
+      text-decoration: line-through;
+    }
+    .deal-new {
+      font-size: 5.2cqw;
+      font-weight: 800;
+      color: #4ADE80;
+      line-height: 1;
+    }
+
+    /* ===== SCENE 5: FINAL CTA (CIRCLE IRIS WIPE) ===== */
+    .s5 {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(196, 154, 75, 0.34) 0%, transparent 48%),
+        linear-gradient(165deg, #1E1A16 0%, #100E0C 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10cqw 7cqw;
+      gap: 4.5cqw;
+      clip-path: circle(0% at 50% 50%);
+      transition: clip-path 0.68s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .s5.active { clip-path: circle(130% at 50% 50%); }
+    .s5-ring {
+      width: 28cqw;
+      height: 28cqw;
+      border-radius: 50%;
+      padding: 1.1cqw;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      box-shadow: 0 0 60px rgba(196, 154, 75, 0.45);
+      transform: scale(0.6);
+      opacity: 0;
+      transition: all 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+    }
+    .s5.active .s5-ring {
+      transform: scale(1);
+      opacity: 1;
+      animation: ctaPulse 2.2s ease-in-out infinite 0.9s;
+    }
+    @keyframes ctaPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 46px rgba(196, 154, 75, 0.42); }
+      50% { transform: scale(1.05); box-shadow: 0 0 74px rgba(226, 197, 129, 0.65); }
+    }
+    .s5-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--cream-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 11.4cqw;
+      letter-spacing: -0.05em;
+      color: var(--gold-dark);
+    }
+    .s5-brand {
+      font-family: var(--font-serif);
+      font-size: 11.2cqw;
+      font-weight: 700;
+      line-height: 0.96;
+      color: var(--cream-soft);
+    }
+    .s5-sub {
+      font-size: 2.75cqw;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-top: -2.2cqw;
+    }
+    .s5-headline {
+      font-size: 4.5cqw;
+      font-weight: 600;
+      line-height: 1.32;
+      color: rgba(250, 247, 242, 0.9);
+      white-space: pre-line;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.55s ease 0.42s;
+    }
+    .s5.active .s5-headline { opacity: 1; transform: translateY(0); }
+    .s5-ship-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2cqw;
+      padding: 1.9cqw 4.2cqw;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 197, 129, 0.42);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 2.8cqw;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cream-soft);
+      opacity: 0;
+      transition: opacity 0.5s ease 0.56s;
+    }
+    .s5.active .s5-ship-pill { opacity: 1; }
+    .s5-cta {
+      padding: 4cqw 8.5cqw;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #E2C581 0%, #B98C3E 100%);
+      color: #171513;
+      font-size: 4.1cqw;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 14px 40px rgba(196, 154, 75, 0.45);
+      transform: scale(0.86);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.65s;
+    }
+    .s5.active .s5-cta {
+      opacity: 1;
+      transform: scale(1);
+      animation: btnBounce 1.8s ease-in-out infinite 1.2s;
+    }
+    @keyframes btnBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    .s5-url {
+      font-size: 4.6cqw;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--gold-light);
+      opacity: 0;
+      transition: opacity 0.55s ease 0.8s;
+    }
+    .s5.active .s5-url { opacity: 1; }
+
+    /* ===== COUNTDOWN 3-2-1 ===== */
+    .countdown {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: #0D0B0A;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3cqw;
+    }
+    .countdown.open { display: flex; }
+    .cd-num {
+      font-family: var(--font-serif);
+      font-size: 36cqw;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1;
+      animation: cdPop 0.9s ease infinite;
+    }
+    @keyframes cdPop {
+      0% { transform: scale(0.6); opacity: 0; }
+      35% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+    .cd-tip {
+      font-size: 3.1cqw;
+      color: rgba(250, 247, 242, 0.72);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* ===== LAUNCH OVERLAY (HIDDEN DURING RECORDING!) ===== */
+    .launcher {
+      position: absolute;
+      inset: 0;
+      z-index: 70;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(196, 154, 75, 0.28) 0%, transparent 48%),
+        #141210;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8cqw 6.5cqw;
+      gap: 4cqw;
+      text-align: center;
+    }
+    .launcher.hidden { display: none; }
+    .l-logo {
+      width: 17cqw;
+      height: 17cqw;
+      border-radius: 50%;
+      padding: 0.8cqw;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+    }
+    .l-logo-in {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--cream-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-dark);
+      font-family: var(--font-serif);
+      font-size: 7.2cqw;
+      font-weight: 700;
+    }
+    .l-title {
+      font-family: var(--font-serif);
+      font-size: 7.6cqw;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .l-sub {
+      font-size: 3cqw;
+      color: rgba(250, 247, 242, 0.72);
+      line-height: 1.45;
+      max-width: 78cqw;
+      margin-top: -1.5cqw;
+    }
+    .mode-list {
+      width: 100%;
+      display: grid;
+      gap: 2.4cqw;
+    }
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      padding: 3.2cqw 4cqw;
+      border-radius: 3.8cqw;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.selected {
+      border-color: var(--gold-light);
+      background: rgba(196, 154, 75, 0.18);
+    }
+    .mode-btn strong {
+      display: block;
+      font-size: 3.8cqw;
+      font-weight: 800;
+    }
+    .mode-btn small {
+      font-size: 2.65cqw;
+      color: rgba(250, 247, 242, 0.7);
+    }
+    .mode-check {
+      width: 5.8cqw;
+      height: 5.8cqw;
+      border-radius: 50%;
+      border: 1.5px solid rgba(226, 197, 129, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3cqw;
+      color: var(--graphite);
+    }
+    .mode-btn.selected .mode-check {
+      background: var(--gold-light);
+      border-color: var(--gold-light);
+    }
+    .opts-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 4.5cqw;
+      flex-wrap: wrap;
+      font-size: 2.8cqw;
+      color: rgba(250, 247, 242, 0.85);
+    }
+    .opts-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.6cqw;
+      cursor: pointer;
+    }
+    .opts-row input {
+      width: 4cqw;
+      height: 4cqw;
+      accent-color: var(--gold);
+    }
+    .play-btn {
+      width: 100%;
+      padding: 4cqw;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #E2C581 0%, #B98C3E 100%);
+      color: #171513;
+      font-size: 4cqw;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(196, 154, 75, 0.38);
+    }
+    .play-btn:disabled { opacity: 0.65; cursor: wait; }
+    .preload-status {
+      font-size: 2.55cqw;
+      color: var(--gold-light);
+      min-height: 3.4cqw;
+    }
+
+    /* Post-playback discreet actions */
+    .end-bar {
+      position: absolute;
+      bottom: max(18px, 4.5cqw);
+      left: 0;
+      right: 0;
+      z-index: 65;
+      display: none;
+      justify-content: center;
+      gap: 2.8cqw;
+    }
+    .end-bar.show { display: flex; }
+    .end-btn {
+      padding: 2.2cqw 4.5cqw;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 197, 129, 0.45);
+      background: rgba(16, 14, 12, 0.82);
+      color: var(--cream-soft);
+      font-size: 2.8cqw;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage" id="stage">
+      <div class="grain"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <!-- Persistent corner pill (scenes 2-4 only) -->
+      <div class="corner-brand">
+        <div class="wm-pill">
+          <div class="wm-dot">CK</div>
+          <span class="wm-text">CK Collection</span>
+        </div>
+        <span class="wm-right" id="wmBadge">Fitness</span>
+      </div>
+
+      <!-- SCENE 1: HOOK -->
+      <section class="scene s1" id="scene1">
+        <div class="s1-bg-strips" id="s1BgStrips"></div>
+        <div class="s1-vignette"></div>
+        <div class="s1-content">
+          <div class="s1-ring"><div class="s1-ring-inner">CK</div></div>
+          <div class="s1-eyebrow" id="s1Eyebrow">COLEÇÃO FITNESS 2026</div>
+          <h1 class="s1-headline">
+            <span class="mask-line"><span class="mask-inner d1" id="s1L1">LOOKS QUE</span></span>
+            <span class="mask-line"><span class="mask-inner d2" id="s1L2">VALORIZAM</span></span>
+            <span class="mask-line"><em class="mask-inner d3" id="s1L3">cada treino.</em></span>
+          </h1>
+          <div class="s1-underline"></div>
+          <div class="s1-pills" id="s1Pills"></div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: HERO FLASHES -->
+      <section class="scene s2" id="scene2">
+        <div class="s2-grid-bg"></div>
+        <div class="s2-head">
+          <div class="s2-eyebrow" id="s2Eyebrow"></div>
+          <h2 class="s2-title" id="s2Title"></h2>
+        </div>
+        <div class="s2-card-stage" id="s2Cards"></div>
+        <div class="s2-dots" id="s2Dots">
+          <span class="s2-dot on"></span>
+          <span class="s2-dot"></span>
+          <span class="s2-dot"></span>
+        </div>
+      </section>
+
+      <!-- SCENE 3: 2x2 MASONRY -->
+      <section class="scene s3" id="scene3">
+        <div class="s3-head">
+          <div>
+            <div class="s3-eyebrow" id="s3Eyebrow"></div>
+            <h2 class="s3-title" id="s3Title"></h2>
+          </div>
+          <div class="s3-counter">
+            <strong id="s3CountNum">0</strong>
+            <span>peças na loja</span>
+          </div>
+        </div>
+        <div class="s3-grid" id="s3Grid"></div>
+      </section>
+
+      <!-- SCENE 4: BENEFITS & LIVE MATH -->
+      <section class="scene s4" id="scene4">
+        <div class="s4-head">
+          <div class="s4-eyebrow">COMPRA 100% SEGURA NO SITE</div>
+          <h2 class="s4-title">Vantagens que valem o clique</h2>
+        </div>
+        <div class="s4-benefits">
+          <div class="b-card">
+            <div class="b-icon">⚡</div>
+            <div><strong>5% OFF no Pix</strong><span>Aprovação imediata direto na tela</span></div>
+          </div>
+          <div class="b-card">
+            <div class="b-icon">🎁</div>
+            <div><strong>Cupom CK10 (+10% OFF)</strong><span>Acumulável com o desconto no Pix</span></div>
+          </div>
+          <div class="b-card">
+            <div class="b-icon">💳</div>
+            <div><strong>Até 3x sem juros</strong><span>Checkout seguro pelo Mercado Pago</span></div>
+          </div>
+          <div class="b-card">
+            <div class="b-icon">🚚</div>
+            <div><strong>Frete Grátis +R$ 299</strong><span>Envio rastreado pelo Melhor Envio</span></div>
+          </div>
+        </div>
+        <div class="deal-box" id="s4Deal"></div>
+      </section>
+
+      <!-- SCENE 5: CTA -->
+      <section class="scene s5" id="scene5">
+        <div class="s5-ring"><div class="s5-ring-inner">CK</div></div>
+        <div class="s5-brand">CK Collection</div>
+        <div class="s5-sub">Moda &amp; Perfumaria</div>
+        <p class="s5-headline" id="s5Headline"></p>
+        <div class="s5-ship-pill">🚚 Enviamos para todo o Brasil</div>
+        <div class="s5-cta" id="s5Cta">GARANTIR MEU LOOK →</div>
+        <div class="s5-url">ckcollection.com.br</div>
+      </section>
+
+      <!-- 3-2-1 COUNTDOWN -->
+      <div class="countdown" id="countdown">
+        <div class="cd-num" id="cdNum">3</div>
+        <div class="cd-tip">Gravando tela — comece agora</div>
+      </div>
+
+      <!-- LAUNCHER (NEVER APPEARS DURING RECORDING) -->
+      <div class="launcher" id="launcher">
+        <div class="l-logo"><div class="l-logo-in">CK</div></div>
+        <h1 class="l-title">Prévia de Vídeo 9:16</h1>
+        <p class="l-sub">Escolha o criativo abaixo. As fotos reais da loja carregam antes de começar, sem botões na tela pra gravar limpo no celular.</p>
+
+        <div class="mode-list" id="modeList">
+          <button type="button" class="mode-btn selected" data-mode="fitness">
+            <div><strong>🔥 Moda Fitness</strong><small>Vida Fit • EVERFIT • TIÊ</small></div>
+            <span class="mode-check">✓</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="infantil">
+            <div><strong>🧸 Moda Infantil</strong><small>Trick Nick • Rovi Kids</small></div>
+            <span class="mode-check"></span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="geral">
+            <div><strong>✨ Mix da Loja</strong><small>Fitness • Infantil • Vestuário</small></div>
+            <span class="mode-check"></span>
+          </button>
+        </div>
+
+        <div class="opts-row">
+          <label><input type="checkbox" id="optCountdown" checked /> Contagem 3-2-1</label>
+          <label><input type="checkbox" id="optSound" checked /> Som nos cortes</label>
+        </div>
+
+        <button type="button" class="play-btn" id="playBtn">▶ Tocar Prévia (15s)</button>
+        <div class="preload-status" id="preloadStatus"></div>
+      </div>
+
+      <!-- DISCREET CONTROLS AFTER VIDEO ENDS -->
+      <div class="end-bar" id="endBar">
+        <button type="button" class="end-btn" id="replayBtn">↺ Ver de novo</button>
+        <button type="button" class="end-btn" id="menuBtn">⇄ Trocar criativo</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const CAMPAIGNS = {
+  "fitness": {
+    "id": "fitness",
+    "label": "Moda Fitness",
+    "sublabel": "Vida Fit • EVERFIT • TIÊ",
+    "hookEyebrow": "COLEÇÃO FITNESS 2026",
+    "hookLine1": "LOOKS QUE",
+    "hookLine2": "VALORIZAM",
+    "hookAccent": "cada treino.",
+    "hookPills": [
+      "Vida Fit",
+      "EVERFIT",
+      "TIÊ",
+      "Poliamida"
+    ],
+    "heroEyebrow": "ALTA COMPRESSÃO • ZERO TRANSPARÊNCIA",
+    "heroTitle": "Conforto que acompanha você",
+    "heroes": [
+      {
+        "sku": "CK-03",
+        "name": "Conjunto Vida Fit",
+        "brand": "Vida Fit",
+        "category": "Fitness",
+        "price": 264.8,
+        "priceText": "R$ 264,80",
+        "pixText": "R$ 251,56",
+        "comboText": "R$ 226,40",
+        "sizesText": "Tam M",
+        "tag": "VIDA FIT",
+        "img": "https://i.ibb.co/LX97nWWR/IMG-0601.jpg"
+      },
+      {
+        "sku": "CK-25",
+        "name": "Macacão de Compressão TIÊ",
+        "brand": "TIÊ",
+        "category": "Fitness",
+        "price": 129.99,
+        "priceText": "R$ 129,99",
+        "pixText": "R$ 123,49",
+        "comboText": "R$ 111,14",
+        "sizesText": "Tam M",
+        "tag": "TIÊ",
+        "img": "https://i.ibb.co/jkF6qqNR/IMG-0796-jpg.jpg"
+      },
+      {
+        "sku": "CK-19",
+        "name": "Bermuda Vida Fit",
+        "brand": "Vida Fit",
+        "category": "Fitness",
+        "price": 124.99,
+        "priceText": "R$ 124,99",
+        "pixText": "R$ 118,74",
+        "comboText": "R$ 106,87",
+        "sizesText": "Tam P • M • G",
+        "tag": "VIDA FIT",
+        "img": "https://i.ibb.co/XZP4tpnv/c6fa9950-544a-46cd-beb1-ffa77c56958f-jpg.jpg"
+      }
+    ],
+    "gridEyebrow": "DA ACADEMIA AO DIA A DIA",
+    "gridTitle": "Escolha seu favorito",
+    "grid": [
+      {
+        "sku": "CK-55",
+        "name": "Conjunto Poliamida",
+        "brand": "Fitness",
+        "category": "Fitness",
+        "price": 139.99,
+        "priceText": "R$ 139,99",
+        "pixText": "R$ 132,99",
+        "comboText": "R$ 119,69",
+        "sizesText": "Tam M",
+        "tag": "POLIAMIDA",
+        "img": "https://i.ibb.co/PvpzSfhn/IMG-8086.png"
+      },
+      {
+        "sku": "CK-30",
+        "name": "Legging EVERFIT",
+        "brand": "EVERFIT",
+        "category": "Fitness",
+        "price": 69.99,
+        "priceText": "R$ 69,99",
+        "pixText": "R$ 66,49",
+        "comboText": "R$ 59,84",
+        "sizesText": "Tam M",
+        "tag": "EVERFIT",
+        "img": "https://i.ibb.co/qL9f72Qj/F4986-E12-DA8-B-40-B7-B8-B3-175-BEE117663-jpg.jpg"
+      },
+      {
+        "sku": "CK-60",
+        "name": "Top Tira EVERFIT",
+        "brand": "EVERFIT",
+        "category": "Fitness",
+        "price": 65.0,
+        "priceText": "R$ 65,00",
+        "pixText": "R$ 61,75",
+        "comboText": "R$ 55,57",
+        "sizesText": "Tam M",
+        "tag": "EVERFIT",
+        "img": "https://i.ibb.co/8DkG5CsK/IMG-0791.png"
+      },
+      {
+        "sku": "CK-26",
+        "name": "Top Vida Fit",
+        "brand": "Vida Fit",
+        "category": "Fitness",
+        "price": 119.9,
+        "priceText": "R$ 119,90",
+        "pixText": "R$ 113,91",
+        "comboText": "R$ 102,51",
+        "sizesText": "Tam M • G",
+        "tag": "VIDA FIT",
+        "img": "https://i.ibb.co/dJpjSn9g/IMG-0795-jpg.jpg"
+      }
+    ],
+    "dealSku": {
+      "sku": "CK-03",
+      "name": "Conjunto Vida Fit",
+      "brand": "Vida Fit",
+      "category": "Fitness",
+      "price": 264.8,
+      "priceText": "R$ 264,80",
+      "pixText": "R$ 251,56",
+      "comboText": "R$ 226,40",
+      "sizesText": "Tam M",
+      "tag": "VIDA FIT",
+      "img": "https://i.ibb.co/LX97nWWR/IMG-0601.jpg"
+    },
+    "ctaHeadline": "Seu novo look fitness\na um clique.",
+    "ctaButton": "GARANTIR MEU LOOK →",
+    "bgImages": [
+      "https://i.ibb.co/LX97nWWR/IMG-0601.jpg",
+      "https://i.ibb.co/jkF6qqNR/IMG-0796-jpg.jpg",
+      "https://i.ibb.co/PvpzSfhn/IMG-8086.png"
+    ]
+  },
+  "infantil": {
+    "id": "infantil",
+    "label": "Moda Infantil",
+    "sublabel": "Trick Nick • Rovi Kids",
+    "hookEyebrow": "MODA INFANTIL • MENINA & MENINO",
+    "hookLine1": "LOOKS QUE",
+    "hookLine2": "ENCANTAM",
+    "hookAccent": "de verdade.",
+    "hookPills": [
+      "Trick Nick",
+      "Rovi Kids",
+      "Tam 1 ao 16"
+    ],
+    "heroEyebrow": "CONFORTO PREMIUM PARA BRINCAR",
+    "heroTitle": "Estilo para passeios e festas",
+    "heroes": [
+      {
+        "sku": "CK-01",
+        "name": "Conjunto Trick Nick",
+        "brand": "Trick Nick",
+        "category": "Menina",
+        "price": 99.99,
+        "priceText": "R$ 99,99",
+        "pixText": "R$ 94,99",
+        "comboText": "R$ 85,49",
+        "sizesText": "Tam 3",
+        "tag": "TRICK NICK",
+        "img": "https://i.ibb.co/sJJs2T0f/IMG-0599.jpg"
+      },
+      {
+        "sku": "CK-11",
+        "name": "Conjunto Polo Trick Nick",
+        "brand": "Trick Nick",
+        "category": "Menino",
+        "price": 89.99,
+        "priceText": "R$ 89,99",
+        "pixText": "R$ 85,49",
+        "comboText": "R$ 76,94",
+        "sizesText": "Tam 4 • 8",
+        "tag": "TRICK NICK",
+        "img": "https://i.ibb.co/W4L8tqNs/IMG-0647.jpg"
+      },
+      {
+        "sku": "CK-40",
+        "name": "Conjunto Jeans Trick Nick",
+        "brand": "Trick Nick",
+        "category": "Menina",
+        "price": 89.99,
+        "priceText": "R$ 89,99",
+        "pixText": "R$ 85,49",
+        "comboText": "R$ 76,94",
+        "sizesText": "Tam 1 • 2",
+        "tag": "ÚLTIMAS UN.",
+        "img": "https://i.ibb.co/zVbD7Jqv/FEE106-D8-696-A-4973-A1-DD-2-C1-EA2-B2-C5-EB.png"
+      }
+    ],
+    "gridEyebrow": "NOVIDADES QUE AS MÃES AMAM",
+    "gridTitle": "Peças prontas p/ envio",
+    "grid": [
+      {
+        "sku": "CK-38",
+        "name": "Shorts Saia Tule",
+        "brand": "Trick Nick",
+        "category": "Menina",
+        "price": 89.99,
+        "priceText": "R$ 89,99",
+        "pixText": "R$ 85,49",
+        "comboText": "R$ 76,94",
+        "sizesText": "Tam 2 • 3",
+        "tag": "TRICK NICK",
+        "img": "https://i.ibb.co/fVBycHWV/AE508359-26-E5-4144-9-A0-F-5-D256-DBF8896.png"
+      },
+      {
+        "sku": "CK-13",
+        "name": "Conjunto Bermuda Jeans",
+        "brand": "Trick Nick",
+        "category": "Menino",
+        "price": 99.99,
+        "priceText": "R$ 99,99",
+        "pixText": "R$ 94,99",
+        "comboText": "R$ 85,49",
+        "sizesText": "Tam 6 • 8",
+        "tag": "TRICK NICK",
+        "img": "https://i.ibb.co/6cTY3Rby/IMG-0651.jpg"
+      },
+      {
+        "sku": "CK-41",
+        "name": "Conjunto Rovi Kids",
+        "brand": "Rovi Kids",
+        "category": "Menina",
+        "price": 64.9,
+        "priceText": "R$ 64,90",
+        "pixText": "R$ 61,66",
+        "comboText": "R$ 55,49",
+        "sizesText": "Tam 1 • 8",
+        "tag": "ROVI KIDS",
+        "img": "https://i.ibb.co/C31cpvmk/IMG-9888-JPG.jpg"
+      },
+      {
+        "sku": "CK-47",
+        "name": "Manga Longa & Saia",
+        "brand": "Trick Nick",
+        "category": "Menina",
+        "price": 89.99,
+        "priceText": "R$ 89,99",
+        "pixText": "R$ 85,49",
+        "comboText": "R$ 76,94",
+        "sizesText": "Tam 6 • 8",
+        "tag": "TRICK NICK",
+        "img": "https://i.ibb.co/Y77KLHrT/FC8-A1-C82-6168-49-A2-BD6-E-E88-A6-D5-B952-E.png"
+      }
+    ],
+    "dealSku": {
+      "sku": "CK-01",
+      "name": "Conjunto Trick Nick",
+      "brand": "Trick Nick",
+      "category": "Menina",
+      "price": 99.99,
+      "priceText": "R$ 99,99",
+      "pixText": "R$ 94,99",
+      "comboText": "R$ 85,49",
+      "sizesText": "Tam 3",
+      "tag": "TRICK NICK",
+      "img": "https://i.ibb.co/sJJs2T0f/IMG-0599.jpg"
+    },
+    "ctaHeadline": "Vista quem você ama\ncom estilo e conforto.",
+    "ctaButton": "VER COLEÇÃO INFANTIL →",
+    "bgImages": [
+      "https://i.ibb.co/sJJs2T0f/IMG-0599.jpg",
+      "https://i.ibb.co/W4L8tqNs/IMG-0647.jpg",
+      "https://i.ibb.co/fVBycHWV/AE508359-26-E5-4144-9-A0-F-5-D256-DBF8896.png"
+    ]
+  },
+  "geral": {
+    "id": "geral",
+    "label": "Mix da Loja",
+    "sublabel": "Fitness • Infantil • Vestuário",
+    "hookEyebrow": "ESTILO PARA TODA A FAMÍLIA",
+    "hookLine1": "DO TREINO",
+    "hookLine2": "AO PASSEIO,",
+    "hookAccent": "tudo num lugar.",
+    "hookPills": [
+      "Fitness",
+      "Infantil",
+      "Vestuário",
+      "Masculino"
+    ],
+    "heroEyebrow": "75+ PEÇAS PRONTAS PARA ENVIO",
+    "heroTitle": "Curadoria escolhida a dedo",
+    "heroes": [
+      {
+        "sku": "CK-03",
+        "name": "Conjunto Vida Fit",
+        "brand": "Vida Fit",
+        "category": "Fitness",
+        "price": 264.8,
+        "priceText": "R$ 264,80",
+        "pixText": "R$ 251,56",
+        "comboText": "R$ 226,40",
+        "sizesText": "Tam M",
+        "tag": "FITNESS",
+        "img": "https://i.ibb.co/LX97nWWR/IMG-0601.jpg"
+      },
+      {
+        "sku": "CK-01",
+        "name": "Conjunto Trick Nick",
+        "brand": "Trick Nick",
+        "category": "Menina",
+        "price": 99.99,
+        "priceText": "R$ 99,99",
+        "pixText": "R$ 94,99",
+        "comboText": "R$ 85,49",
+        "sizesText": "Tam 3",
+        "tag": "INFANTIL",
+        "img": "https://i.ibb.co/sJJs2T0f/IMG-0599.jpg"
+      },
+      {
+        "sku": "CK-66",
+        "name": "Vestido em Tule",
+        "brand": "Vestuário",
+        "category": "Vestuário",
+        "price": 129.99,
+        "priceText": "R$ 129,99",
+        "pixText": "R$ 123,49",
+        "comboText": "R$ 111,14",
+        "sizesText": "Tam M",
+        "tag": "VESTUÁRIO",
+        "img": "https://i.ibb.co/HDnmdFK0/B29-FB54-A-4211-4-A61-9-A92-D301-E7-AFB649.png"
+      }
+    ],
+    "gridEyebrow": "ENVIAMOS PARA TODO O BRASIL",
+    "gridTitle": "Confira os destaques",
+    "grid": [
+      {
+        "sku": "CK-11",
+        "name": "Conjunto Polo Social",
+        "brand": "Trick Nick",
+        "category": "Menino",
+        "price": 89.99,
+        "priceText": "R$ 89,99",
+        "pixText": "R$ 85,49",
+        "comboText": "R$ 76,94",
+        "sizesText": "Tam 4 • 8",
+        "tag": "MENINO",
+        "img": "https://i.ibb.co/W4L8tqNs/IMG-0647.jpg"
+      },
+      {
+        "sku": "CK-21",
+        "name": "Bermuda Visco Linho",
+        "brand": "Vestuário",
+        "category": "Vestuário",
+        "price": 65.0,
+        "priceText": "R$ 65,00",
+        "pixText": "R$ 61,75",
+        "comboText": "R$ 55,57",
+        "sizesText": "Tam P • M • G",
+        "tag": "VESTUÁRIO",
+        "img": "https://i.ibb.co/0pM4nGpR/95c4b189-b7be-4dd9-a5d8-d932824f9c4d-JPG.jpg"
+      },
+      {
+        "sku": "CK-25",
+        "name": "Macacão TIÊ",
+        "brand": "TIÊ",
+        "category": "Fitness",
+        "price": 129.99,
+        "priceText": "R$ 129,99",
+        "pixText": "R$ 123,49",
+        "comboText": "R$ 111,14",
+        "sizesText": "Tam M",
+        "tag": "FITNESS",
+        "img": "https://i.ibb.co/jkF6qqNR/IMG-0796-jpg.jpg"
+      },
+      {
+        "sku": "CK-75",
+        "name": "Camiseta Masculina",
+        "brand": "Masculino",
+        "category": "Masculino",
+        "price": 44.9,
+        "priceText": "R$ 44,90",
+        "pixText": "R$ 42,65",
+        "comboText": "R$ 38,39",
+        "sizesText": "Tam M",
+        "tag": "MASCULINO",
+        "img": "https://i.ibb.co/4wJzfSQp/508-A8247-EA8-F-435-F-9-F93-250926-AC48-C3.png"
+      }
+    ],
+    "dealSku": {
+      "sku": "CK-66",
+      "name": "Vestido em Tule",
+      "brand": "Vestuário",
+      "category": "Vestuário",
+      "price": 129.99,
+      "priceText": "R$ 129,99",
+      "pixText": "R$ 123,49",
+      "comboText": "R$ 111,14",
+      "sizesText": "Tam M",
+      "tag": "VESTUÁRIO",
+      "img": "https://i.ibb.co/HDnmdFK0/B29-FB54-A-4211-4-A61-9-A92-D301-E7-AFB649.png"
+    },
+    "ctaHeadline": "Moda real com entrega\nrápida p/ todo o Brasil.",
+    "ctaButton": "EXPLORAR A LOJA →",
+    "bgImages": [
+      "https://i.ibb.co/LX97nWWR/IMG-0601.jpg",
+      "https://i.ibb.co/sJJs2T0f/IMG-0599.jpg",
+      "https://i.ibb.co/HDnmdFK0/B29-FB54-A-4211-4-A61-9-A92-D301-E7-AFB649.png"
+    ]
+  }
+};
+
+    let currentMode = "fitness";
+    let timers = [];
+    let rafId = null;
+    let audioCtx = null;
+    let isPlaying = false;
+    const TOTAL_MS = 16000;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+    // Subtle Web Audio synthesizer (no external mp3 required)
+    function initAudio() {
+      if (!$("optSound").checked) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playBeat(freq = 120, dur = 0.16, gainVal = 0.14) {
+      if (!$("optSound").checked || !audioCtx) return;
+      try {
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(38, t + dur);
+        g.gain.setValueAtTime(gainVal, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playChime(freq = 587.33, dur = 0.28, gainVal = 0.05) {
+      if (!$("optSound").checked || !audioCtx) return;
+      try {
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.02, t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(gainVal, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      } catch (e) {}
+    }
+
+    function clearAllTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function after(ms, fn) {
+      timers.push(setTimeout(fn, ms));
+    }
+
+    function renderCampaign(mode) {
+      const c = CAMPAIGNS[mode];
+      $("wmBadge").textContent = c.label;
+
+      // Scene 1
+      $("s1BgStrips").innerHTML = c.bgImages.map(url =>
+        `<div class="s1-bg-col"><img src="${esc(url)}" referrerpolicy="no-referrer" alt="" /></div>`
+      ).join("");
+      $("s1Eyebrow").textContent = c.hookEyebrow;
+      $("s1L1").textContent = c.hookLine1;
+      $("s1L2").textContent = c.hookLine2;
+      $("s1L3").textContent = c.hookAccent;
+      $("s1Pills").innerHTML = c.hookPills.map(p => `<span class="s1-pill">${esc(p)}</span>`).join("");
+
+      // Scene 2
+      $("s2Eyebrow").textContent = c.heroEyebrow;
+      $("s2Title").textContent = c.heroTitle;
+      $("s2Cards").innerHTML = c.heroes.map((h, i) => `
+        <article class="hero-look" id="heroLook${i}">
+          <div class="hero-look-media">
+            <img src="${esc(h.img)}" referrerpolicy="no-referrer" alt="${esc(h.name)}" />
+            <span class="hero-look-tag">${esc(h.tag)}</span>
+            <span class="hero-look-size">${esc(h.sizesText)}</span>
+          </div>
+          <div class="hero-look-footer">
+            <div>
+              <div class="hero-look-name">${esc(h.name)}</div>
+              <div class="hero-look-sku">REF. ${esc(h.sku)}</div>
+            </div>
+            <div class="hero-look-price">
+              <strong>${esc(h.priceText)}</strong>
+              <span>${esc(h.pixText)} Pix</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      // Scene 3
+      $("s3Eyebrow").textContent = c.gridEyebrow;
+      $("s3Title").textContent = c.gridTitle;
+      $("s3Grid").innerHTML = c.grid.map(item => `
+        <article class="tile">
+          <img src="${esc(item.img)}" referrerpolicy="no-referrer" alt="${esc(item.name)}" />
+          <div class="tile-grad"></div>
+          <span class="tile-badge">${esc(item.tag)}</span>
+          <div class="tile-meta">
+            <div class="tile-name">${esc(item.name)}</div>
+            <div class="tile-price">${esc(item.priceText)}</div>
+          </div>
+        </article>
+      `).join("");
+
+      // Scene 4 deal box
+      const d = c.dealSku;
+      $("s4Deal").innerHTML = `
+        <img class="deal-thumb" src="${esc(d.img)}" referrerpolicy="no-referrer" alt="${esc(d.name)}" />
+        <div class="deal-info">
+          <div class="deal-label">Exemplo real com CK10 + 5% Pix</div>
+          <div class="deal-name">${esc(d.name)} (${esc(d.sku)})</div>
+          <div class="deal-math">
+            <span class="deal-old">${esc(d.priceText)}</span>
+            <span class="deal-new">${esc(d.comboText)}</span>
+          </div>
+        </div>
+      `;
+
+      // Scene 5
+      $("s5Headline").textContent = c.ctaHeadline;
+      $("s5Cta").textContent = c.ctaButton;
+
+      // Graceful fallback if any image fails to load offline
+      document.querySelectorAll("#stage img").forEach(img => {
+        img.addEventListener("error", () => {
+          img.style.opacity = "0";
+        }, { once: true });
+      });
+    }
+
+    function preloadImages(mode) {
+      const c = CAMPAIGNS[mode];
+      const urls = [...new Set([
+        ...c.bgImages,
+        ...c.heroes.map(h => h.img),
+        ...c.grid.map(g => g.img),
+        c.dealSku.img
+      ])];
+      let done = 0;
+      $("preloadStatus").textContent = `Carregando fotos reais (0/${urls.length})...`;
+      return Promise.all(urls.map(url => new Promise(resolve => {
+        const img = new Image();
+        img.referrerPolicy = "no-referrer";
+        const finish = () => {
+          done += 1;
+          $("preloadStatus").textContent = `Carregando fotos reais (${done}/${urls.length})...`;
+          resolve();
+        };
+        img.onload = finish;
+        img.onerror = finish;
+        img.src = url;
+        setTimeout(finish, 4500);
+      })));
+    }
+
+    function resetScenes() {
+      ["scene1", "scene2", "scene3", "scene4", "scene5"].forEach(id => {
+        $(id).classList.remove("active", "prev");
+      });
+      [0, 1, 2].forEach(i => {
+        const el = $("heroLook" + i);
+        if (el) el.classList.remove("current", "exit");
+      });
+      $("s3CountNum").textContent = "0";
+      $("progressFill").style.width = "0%";
+      $("stage").classList.remove("show-wm");
+    }
+
+    function showScene(id, prevId) {
+      ["scene1", "scene2", "scene3", "scene4", "scene5"].forEach(s => {
+        $(s).classList.remove("prev");
+        if (s !== id && s !== prevId) $(s).classList.remove("active");
+      });
+      if (prevId) {
+        $(prevId).classList.remove("active");
+        $(prevId).classList.add("prev");
+      }
+      void $(id).offsetWidth;
+      $(id).classList.add("active");
+    }
+
+    function setHeroLook(idx) {
+      [0, 1, 2].forEach(i => {
+        const el = $("heroLook" + i);
+        if (!el) return;
+        el.classList.remove("current", "exit");
+        if (i === idx) el.classList.add("current");
+        else if (i < idx) el.classList.add("exit");
+      });
+      document.querySelectorAll("#s2Dots .s2-dot").forEach((dot, i) => {
+        dot.classList.toggle("on", i === idx);
+      });
+    }
+
+    function animateCounter(target, durationMs) {
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - start) / durationMs);
+        const eased = 1 - Math.pow(1 - p, 3);
+        $("s3CountNum").textContent = Math.round(eased * target) + "+";
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function startProgress() {
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(100, ((now - start) / TOTAL_MS) * 100);
+        $("progressFill").style.width = p.toFixed(2) + "%";
+        if (p < 100 && isPlaying) rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function playSequence() {
+      clearAllTimers();
+      resetScenes();
+      isPlaying = true;
+      $("endBar").classList.remove("show");
+      $("stage").classList.add("playing");
+      startProgress();
+
+      // 0.0s — Scene 1: Kinetic Hook
+      showScene("scene1", null);
+      playBeat(140, 0.22, 0.16);
+      after(260, () => playChime(523.25, 0.35, 0.045));
+
+      // 2.8s — Scene 2: Hero Flashes (3 looks)
+      after(2800, () => {
+        showScene("scene2", "scene1");
+        $("stage").classList.add("show-wm");
+        setHeroLook(0);
+        playBeat(160, 0.16, 0.14);
+        playChime(659.25, 0.22, 0.04);
+      });
+      after(4050, () => {
+        setHeroLook(1);
+        playBeat(130, 0.12, 0.11);
+      });
+      after(5300, () => {
+        setHeroLook(2);
+        playBeat(150, 0.12, 0.11);
+      });
+
+      // 6.6s — Scene 3: 2x2 Mosaic + Counter
+      after(6600, () => {
+        showScene("scene3", "scene2");
+        animateCounter(75, 1100);
+        playBeat(125, 0.18, 0.15);
+        playChime(783.99, 0.25, 0.04);
+      });
+      after(7050, () => playBeat(95, 0.09, 0.08));
+      after(7350, () => playBeat(105, 0.09, 0.08));
+
+      // 10.0s — Scene 4: Benefits & CK10+Pix Math
+      after(10000, () => {
+        showScene("scene4", "scene3");
+        playBeat(145, 0.16, 0.14);
+        playChime(587.33, 0.28, 0.045);
+      });
+      after(10750, () => playChime(659.25, 0.22, 0.035));
+      after(11100, () => playChime(880, 0.34, 0.045));
+
+      // 13.0s — Scene 5: Final CTA
+      after(13000, () => {
+        $("stage").classList.remove("show-wm");
+        showScene("scene5", "scene4");
+        playBeat(110, 0.28, 0.18);
+        playChime(523.25, 0.55, 0.05);
+        after(120, () => playChime(659.25, 0.55, 0.04));
+        after(240, () => playChime(783.99, 0.65, 0.04));
+      });
+
+      // 16.0s — Hold clean CTA, then reveal discreet replay controls
+      after(TOTAL_MS, () => {
+        isPlaying = false;
+        $("stage").classList.remove("playing");
+        $("endBar").classList.add("show");
+      });
+    }
+
+    async function launchWithOptions() {
+      initAudio();
+      $("playBtn").disabled = true;
+      renderCampaign(currentMode);
+      await preloadImages(currentMode);
+      $("playBtn").disabled = false;
+      $("preloadStatus").textContent = "";
+      $("launcher").classList.add("hidden");
+
+      if ($("optCountdown").checked) {
+        const cd = $("countdown");
+        cd.classList.add("open");
+        $("cdNum").textContent = "3";
+        after(850, () => { $("cdNum").textContent = "2"; });
+        after(1700, () => { $("cdNum").textContent = "1"; });
+        after(2550, () => {
+          cd.classList.remove("open");
+          playSequence();
+        });
+      } else {
+        playSequence();
+      }
+    }
+
+    // Mode selection
+    document.querySelectorAll("#modeList .mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modeList .mode-btn").forEach(b => {
+          b.classList.remove("selected");
+          b.querySelector(".mode-check").textContent = "";
+        });
+        btn.classList.add("selected");
+        btn.querySelector(".mode-check").textContent = "✓";
+        currentMode = btn.dataset.mode;
+      });
+    });
+
+    $("playBtn").addEventListener("click", launchWithOptions);
+    $("replayBtn").addEventListener("click", () => {
+      initAudio();
+      playSequence();
+    });
+    $("menuBtn").addEventListener("click", () => {
+      clearAllTimers();
+      isPlaying = false;
+      resetScenes();
+      $("stage").classList.remove("playing");
+      $("endBar").classList.remove("show");
+      $("launcher").classList.remove("hidden");
+    });
+
+    // Tap anywhere during playback to show/hide replay buttons if needed
+    $("stage").addEventListener("click", (e) => {
+      if (!$("launcher").classList.contains("hidden")) return;
+      if (e.target.closest("#endBar")) return;
+      if (isPlaying) {
+        $("endBar").classList.toggle("show");
+      }
+    });
+
+    // Default pre-render
+    renderCampaign("fitness");
+  </script>
+</body>
+</html>
